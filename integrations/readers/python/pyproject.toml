@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmdata-reader"
+version = "0.2.0"
+description = "Read-only Python access to registered WMData tables and video frames"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+dependencies = ["evophys-wmdata-standard>=1.4.0,<2", "pyarrow>=16.1", "numpy>=1.26", "av>=12"]
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

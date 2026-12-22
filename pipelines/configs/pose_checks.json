@@ -1,0 +1,8 @@
+{
+  "operators": [
+    "pose_jump"
+  ],
+  "backend": "cpu",
+  "pose": {},
+  "ffprobe_timeout_seconds": 600
+}

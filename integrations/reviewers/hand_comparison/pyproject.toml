@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmdata-hand-review"
+version = "0.4.2"
+description = "Deterministic original-versus-derived hand visualization bundles for WMData"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+dependencies = [
+  "wmdata-review-assets>=0.1,<1",
+  "av>=12",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.10",
+  "Pillow>=10",
+  "pyarrow>=16.1",
+]
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+wmdata-hand-review = "wmdata_hand_review.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wmdata_hand_review = ["assets/visual-style.json"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

@@ -1,0 +1,52 @@
+name: Integration hand comparison
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/integration-hand-comparison.yml"
+      - "integrations/reviewers/assets/**"
+      - "integrations/reviewers/hand_comparison/**"
+  pull_request:
+    paths:
+      - ".github/workflows/integration-hand-comparison.yml"
+      - "integrations/reviewers/assets/**"
+      - "integrations/reviewers/hand_comparison/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            integrations/reviewers/assets/pyproject.toml
+            integrations/reviewers/hand_comparison/pyproject.toml
+      - name: Install hand review subproject
+        run: |
+          python -m pip install -e ./integrations/reviewers/assets
+          python -m pip install -e "./integrations/reviewers/hand_comparison[test]"
+      - name: Test
+        run: python -m pytest integrations/reviewers/hand_comparison/tests
+      - name: Build and install wheel smoke test
+        run: |
+          smoke_dir=$(mktemp -d)
+          python -m pip wheel --no-deps --wheel-dir "$smoke_dir" ./integrations/reviewers/assets
+          python -m pip wheel --no-deps --wheel-dir "$smoke_dir" ./integrations/reviewers/hand_comparison
+          assets_wheel=$(find "$smoke_dir" -maxdepth 1 -name 'wmdata_review_assets-*.whl' -print -quit)
+          wheel_path=$(find "$smoke_dir" -maxdepth 1 -name 'wmdata_hand_review-*.whl' -print -quit)
+          python -m venv --system-site-packages "$smoke_dir/venv"
+          "$smoke_dir/venv/bin/python" -m pip install --force-reinstall --no-deps "$assets_wheel"
+          "$smoke_dir/venv/bin/python" -m pip install --force-reinstall --no-deps "$wheel_path"
+          cd "$smoke_dir"
+          "$smoke_dir/venv/bin/python" -c 'from importlib.resources import files; assert files("wmdata_hand_review").joinpath("assets", "visual-style.json").is_file(); root = files("wmdata_review_assets"); assert root.joinpath("SourceHanSansCN-Regular.otf").is_file(); assert root.joinpath("LICENSE-SourceHanSans.txt").is_file()'
+          "$smoke_dir/venv/bin/wmdata-hand-review" --help >/dev/null
+          "$smoke_dir/venv/bin/wmdata-hand-review" collection-report --help >/dev/null
+      - name: Compile
+        run: >-
+          python -m compileall -q integrations/reviewers/assets/src
+          integrations/reviewers/hand_comparison/src
+          integrations/reviewers/hand_comparison/tests

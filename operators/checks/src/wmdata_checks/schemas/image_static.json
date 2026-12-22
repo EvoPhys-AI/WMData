@@ -1,0 +1,34 @@
+{
+  "schema_id": "evophys/quality/image_static@v1",
+  "modality": "evophys.quality",
+  "operator_id": "image_static",
+  "label_fields": [
+    "image_static_candidate"
+  ],
+  "target_schemas": [
+    "rgb/frames@v1"
+  ],
+  "semantics": {
+    "image_static_candidate": "Sustained low frame-difference interval on RGB video"
+  },
+  "sample_contract": "One row per original target sample, in logical order; zero samples have no payload.",
+  "time_contract": "Exact target int64 timestamps, without resampling. Temporal composites combine adjacent-edge evidence before duration gating.",
+  "binding_contract": "First provenance reference is the target. Remaining ordered references are actual input supports. Quality side is null; hand side and source are selected by the bound hand Stream and persisted instance configuration. Multiple separately bound instances are permitted.",
+  "validity_contract": "String true/false/unknown. True means the named predicate hit, not automatic exclusion. Unknown is not false. Execution errors prevent publication.",
+  "features": [
+    "image_edges"
+  ],
+  "storage": {
+    "content_type": "evophys/quality/image_static",
+    "storage_type": "parquet",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": [
+    "Core deep input/output validation",
+    "source payload and metadata preservation",
+    "exact target timestamps and count",
+    "one label field with three-valued strings",
+    "complete bound result-set recomputation",
+    "versioned algorithm and persisted instance configuration"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_id": "rgb/frames@v1",
+  "modality": "rgb",
+  "spatial": false,
+  "fields": [
+    {
+      "name": "frame_index",
+      "required": true,
+      "semantic_type": "nonnegative_integer"
+    },
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "logical_frame",
+      "required": true,
+      "logical_type": "uint8[H,W,3]"
+    }
+  ],
+  "semantics": {
+    "capture_truth": "timestamp_ns",
+    "video_pts_role": "physical_locator_only",
+    "logical_frame": {
+      "dtype": "uint8",
+      "shape": [
+        "H",
+        "W",
+        3
+      ],
+      "channel_order": [
+        "R",
+        "G",
+        "B"
+      ],
+      "value_range": [
+        0,
+        255
+      ]
+    }
+  }
+}

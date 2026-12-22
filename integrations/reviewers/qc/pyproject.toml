@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evophys-wmdata-qc"
+version = "0.1.0"
+description = "Optional post-conversion QC and human-review tools for EvoPhys WMData"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+dependencies = [
+  "evophys-wmdata-standard>=1.0.1,<2",
+  "wmdata-review-assets>=0.1,<1",
+  "av>=12",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.10",
+  "Pillow>=10",
+  "pyarrow>=16.1",
+]
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+wmdata-qc-scan = "wmdata_qc_review.scan_wmdata:main"
+wmdata-qc-visualize = "wmdata_qc_review.visualize_wmdata:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wmdata_qc_review = [
+  "policy.default.json",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

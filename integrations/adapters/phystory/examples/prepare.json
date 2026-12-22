@@ -1,0 +1,8 @@
+{
+  "max_model_frames": null,
+  "max_pose_gap_ms": null,
+  "max_hand_distance_ms": 100,
+  "missing_hand_policy": "allow",
+  "split_bindings": {},
+  "accepted_trajectory_status": ["ready"]
+}

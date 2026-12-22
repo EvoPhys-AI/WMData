@@ -1,0 +1,152 @@
+{
+  "schema_id": "caption/key_event@v1",
+  "modality": "caption",
+  "spatial": false,
+  "additional_payload_fields": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": false
+      },
+      "description": "Trajectory-relative nanoseconds: segment/context inclusive start, or key-event observation time.",
+      "physical_type": "int64",
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "event_id",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Stable nonempty event identity, unique within its event Stream.",
+      "physical_type": "string"
+    },
+    {
+      "name": "context_stream_id",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Dataset-local Stream ID of the caption/context@v1 row referenced by context_id.",
+      "physical_type": "string"
+    },
+    {
+      "name": "context_id",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Context identity, unique within the context Stream; events reference this identity.",
+      "physical_type": "string"
+    },
+    {
+      "name": "language",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Language of human-readable text, e.g. en, zh or und; nonempty, without a frozen language vocabulary.",
+      "physical_type": "string"
+    },
+    {
+      "name": "label",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Nonempty description of the event, e.g. Open the right cabinet door; not a body-coordinate keypoint.",
+      "physical_type": "string"
+    },
+    {
+      "name": "kind",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Optional open event taxonomy, e.g. subgoal_complete; not a frozen task ontology.",
+      "physical_type": "string"
+    },
+    {
+      "name": "outcome",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "success",
+          "failure",
+          "unclear"
+        ]
+      },
+      "description": "Outcome of this event only: success, failure or unclear.",
+      "physical_type": "string",
+      "allowed_values": [
+        "success",
+        "failure",
+        "unclear",
+        null
+      ]
+    },
+    {
+      "name": "note",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Optional source note, preserving an explicitly supplied empty string.",
+      "physical_type": "string"
+    }
+  ],
+  "sample_contract": "One reported point event per row; event_id unique per Stream; simultaneous events may share timestamps.",
+  "time_contract": "timestamp_ns is nonnegative trajectory-relative int64 nanoseconds, nondecreasing in logical Stream order. Interval rows satisfy start < end. All annotation boundaries lie in the closed min/max hull of explicitly supplied target RGB timestamps. Context point observations are in [start,end); nested exclusive interval ends may equal the context end.",
+  "binding_contract": "Exactly one local RGB Stream must be referenced using kind=wmdata_stream and namespace=wmdata:<dataset_id>:<dataset_version>. The caption Stream copies trajectory_index, timestamp_origin, camera_frame_id and pixel_domain_id. Sample counts/rates differ from RGB. Multi-camera annotations use separate Streams or select the actual primary evidence RGB and record other inputs as external provenance.",
+  "validity_contract": "Event rows are actual source-reported observations; missing or failed event generation is represented by the context status/key_events_status, never fabricated event times.",
+  "provenance_contract": "New inference is derived; an exact conversion of existing labels may use exact_conversion. Both require method_id, code_version, config_digest and the actual target RGB reference. Preserve original model/input identities and clock evidence externally; never put per-row provenance fields into payload.",
+  "semantics": {
+    "representation": "Singleton caption/context fields are top-level Parquet columns. Lists remain typed repeated columns. JSON strings and wrapper caption/context structs are forbidden.",
+    "value_schema": "Each field.value_schema is authoritative for kind, nullable values, exact nested struct fields, list item type/nullability, enum, nonempty and numeric bounds. kind supports string (UTF-8 string/large_string), int64, float64, bool, struct and variable list/large_list. All declared columns must exist even when values are null; field required means unconditionally non-null. Arrow field-nullable metadata may be permissive but values must obey the contract.",
+    "unknown_and_absent": "null means not supplied, unknown means supplied but indeterminate, [] means explicitly no list entries. After singleton structs are flattened, an all-null optional group means absent; it has no distinct present-but-empty state.",
+    "visibility_details": "For effector/object visibility, initial_visible is a nullable boolean for evidence at the segment start. first_visible_timestamp_ns and first_visible_time_basis must occur together and inside the segment. reported preserves a producer timestamp; first_observed_sample is only a sampled upper bound; verified_first_frame requires continuous-frame evidence. evidence is the supporting explanation. Do not claim verified_first_frame from sparse sampling.",
+    "temporal_evidence": "Never invent times for untimed steps. Map producer timestamps into the bound RGB Stream's canonical trajectory clock with auditable source evidence. No frame indices or implicit seconds-to-ns assumption when clocks differ.",
+    "annotation_claims": "Labels, objects, progress and outcomes are source/producer claims. Structural validity and time mapping do not certify semantic accuracy. Capture uncertainty in notes or uncertainties.",
+    "method_independence": "Schema IDs describe data meaning, not a specific annotation pipeline or model identity. Method, code, configuration and actual input references belong in provenance."
+  },
+  "storage": {
+    "storage_type": "parquet",
+    "content_type": "caption/key_event",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": {
+    "tool": "wmdata-validate --deep DATASET_ROOT",
+    "checks": [
+      "exact declared columns and recursive types",
+      "nullable values/enums and valid/fail representation",
+      "nonempty unique identities across all extents",
+      "time ordering and RGB timestamp support",
+      "target RGB provenance and matching binding",
+      "context/event foreign keys and event reporting status"
+    ],
+    "source_evidence_required": [
+      "time mapping and event timing accuracy",
+      "language/objects/actions/visibility/progress/outcome truth",
+      "recording scope completeness",
+      "first-visible evidence basis"
+    ]
+  },
+  "relation_contract": "context_stream_id + context_id must resolve to one valid caption/context@v1 row in this Dataset, bound to the same target RGB. timestamp_ns must be inside its half-open interval; key_events_status must be provided. There is no automatic segment_id association, including at action boundaries."
+}

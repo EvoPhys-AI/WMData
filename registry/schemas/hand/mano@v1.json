@@ -1,0 +1,68 @@
+{
+  "schema_id": "hand/mano@v1",
+  "modality": "hand",
+  "spatial": true,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "transl_ref",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[3]"
+    },
+    {
+      "name": "global_orient_ref",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[3]"
+    },
+    {
+      "name": "hand_pose_axis_angle",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[15,3]"
+    },
+    {
+      "name": "betas",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[10]"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false
+    }
+  ],
+  "semantics": {
+    "coordinate_frame": "trajectory reference frame R",
+    "axes_and_handedness": "R is right-handed; global_orient_ref maps the MANO root/model frame into R",
+    "transform_direction": "transl_ref and global_orient_ref place the MANO model in R",
+    "length_unit": "meter",
+    "side_binding": "Stream.side is left or right",
+    "model_file_semantics": "MANO v1.1 shape-space model; a MANO v1.2 implementation is compatible because model-file semantics are unchanged",
+    "side_model_contract": "Stream.side=left uses the MANO left-hand model and Stream.side=right uses the MANO right-hand model; mirroring one side at consumption time is not equivalent",
+    "evaluation": "use_pca=false and flat_hand_mean=false",
+    "axis_angle_contract": "Every axis-angle is a right-handed rotation vector in radians. global_orient_ref maps the MANO root/model frame into R; each hand-pose row is the local relative rotation consumed by the selected MANO model.",
+    "hand_pose_contract": "hand_pose_axis_angle is the full 15x3 non-PCA MANO hand-pose parameter before the model-internal pose_mean is added; rows follow non-root joint indices 1..15 in the selected model file's kintree_table order",
+    "pca_conversion_contract": "When a source stores MANO PCA coefficients, expand them deterministically with the proven fixed side-matched MANO components to the full 45D hand-pose parameter before pose_mean; never pre-add pose_mean",
+    "betas_contract": "the first 10 MANO shape coefficients",
+    "numeric_payload_fields": [
+      "transl_ref",
+      "global_orient_ref",
+      "hand_pose_axis_angle",
+      "betas"
+    ]
+  }
+}

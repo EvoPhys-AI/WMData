@@ -1,0 +1,112 @@
+{
+  "schema_id": "camera_calibration/opencv_fisheye4@v1",
+  "modality": "camera_calibration",
+  "spatial": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "effective_from_trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "image_width",
+      "required": true,
+      "physical_type": "int32"
+    },
+    {
+      "name": "image_height",
+      "required": true,
+      "physical_type": "int32"
+    },
+    {
+      "name": "fx",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "fy",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "cx",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "cy",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "k1",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "k2",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "k3",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "k4",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "alpha",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false
+    }
+  ],
+  "semantics": {
+    "validity": "effective-from: a sample applies from timestamp_ns until the next sample or trajectory end",
+    "static_contract": "Static calibration requires Stream.sample_count=1 and timestamp_ns=0 and should use timestamp_origin=trajectory_anchor; dynamic or online calibration uses independent asynchronous effective-from samples; source evidence determines temporality",
+    "binding": "Stream.camera_frame_id identifies camera optical frame C and Stream.pixel_domain_id identifies the exact RGB pixel domain",
+    "image_dimensions": "image_width and image_height equal the logical width and height of the bound RGB pixel domain",
+    "camera_frame_C": "right-handed optical frame: +X image-right, +Y image-down, +Z optical-forward",
+    "pixel_coordinates": "+u image-right, +v image-down; top-left pixel center is (0,0)",
+    "projection": "a=X/Z; b=Y/Z; r=sqrt(a*a+b*b); theta=atan(r); theta_d=theta*(1+k1*theta^2+k2*theta^4+k3*theta^6+k4*theta^8); if r>0 x_prime=(theta_d/r)*a and y_prime=(theta_d/r)*b else both zero; u=fx*(x_prime+alpha*y_prime)+cx; v=fy*y_prime+cy",
+    "unprojection": "the inverse of the registered OpenCV fisheye projection, solved numerically when necessary",
+    "model": "OpenCV fisheye with four distortion coefficients and explicit alpha/skew",
+    "parameter_units": "fx, fy, cx, and cy are in pixels; k1..k4 and alpha are dimensionless",
+    "valid_parameter_constraints": "image_width>0, image_height>0, fx>0, fy>0; all model parameters finite",
+    "numeric_payload_fields": [
+      "fx",
+      "fy",
+      "cx",
+      "cy",
+      "k1",
+      "k2",
+      "k3",
+      "k4",
+      "alpha"
+    ]
+  }
+}

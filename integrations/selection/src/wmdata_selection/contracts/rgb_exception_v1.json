@@ -1,0 +1,54 @@
+{
+  "schema_id": "quality/rgb_exception@v1",
+  "modality": "quality",
+  "spatial": false,
+  "additional_payload_fields": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "physical_type": "int64",
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "near_black_exception",
+      "required": true,
+      "physical_type": "string",
+      "allowed_values": ["true", "false", "unknown"]
+    },
+    {
+      "name": "near_white_exception",
+      "required": true,
+      "physical_type": "string",
+      "allowed_values": ["true", "false", "unknown"]
+    },
+    {
+      "name": "color_stripe_exception",
+      "required": true,
+      "physical_type": "string",
+      "allowed_values": ["true", "false", "unknown"]
+    }
+  ],
+  "semantics": {
+    "classification_basis": "The fields describe observable RGB-frame manifestations only. They do not claim a camera, transport, or occlusion root cause.",
+    "near_black_exception": "Dark or near-black content dominates the view and usable scene spatial structure is absent, including a dark occlusion surface. A dark but scene-structured view is false; an ambiguous case is unknown.",
+    "near_white_exception": "Bright or near-white content dominates the view and usable scene spatial structure is absent. A structured whiteboard or reflective scene is false; an ambiguous case is unknown.",
+    "color_stripe_exception": "The frame contains a high-confidence, spatially coherent stripe-like corruption pattern, including periodic colour bands and dense horizontal/vertical scanlines. Natural scene edges or ordinary lighting bands are not sufficient.",
+    "unknown": "The RGB frame was decoded but the manifestation could not be decided confidently from its RGB spatial features alone; it is retained for downstream semantic review.",
+    "payload_minimization": "Scores, thresholds, intermediate features and review images are external run artifacts, not payload columns."
+  },
+  "sample_contract": "One logical sample per bound RGB frame, in identical order.",
+  "time_contract": "timestamp_ns equals the bound RGB timestamp sample by sample; timestamp_origin also matches.",
+  "binding_contract": "The provenance target is exactly one RGB Stream in the same Dataset and its camera_frame_id and pixel_domain_id are copied.",
+  "validity_contract": "Each manifestation is exactly true, false, or unknown; unknown is not collapsed into false.",
+  "provenance_contract": "New detector output has origin=derived, with method_id, code_version, config_digest and WMData source_refs.",
+  "storage": {
+    "content_type": "quality/rgb_exception",
+    "storage_type": "parquet",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": {
+    "tool": "wmdata-validate --deep DATASET_ROOT",
+    "checks": ["exact four-column payload", "three-valued labels", "target RGB reference and binding", "one-to-one RGB timestamps", "File/Extent integrity"]
+  }
+}

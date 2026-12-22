@@ -1,0 +1,43 @@
+{
+  "schema_id": "hand/wrist_pose@v1",
+  "modality": "hand",
+  "spatial": true,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "wrist_pose9",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[9]"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false
+    }
+  ],
+  "semantics": {
+    "coordinate_frame": "trajectory reference frame R",
+    "axes_and_handedness": "R and wrist frame H are right-handed",
+    "transform_direction": "wrist_pose9 is T_R_from_H",
+    "pose_layout": "[tx, ty, tz, Q[:,0], Q[:,1]]",
+    "length_unit": "meter",
+    "side_binding": "Stream.side is left or right",
+    "wrist_origin": "wrist joint center",
+    "wrist_axes": "-Y points toward the palm/skin exterior; -Z points from wrist toward palm center; +X completes the right-handed frame",
+    "numeric_payload_fields": [
+      "wrist_pose9"
+    ]
+  }
+}

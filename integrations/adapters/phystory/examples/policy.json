@@ -1,0 +1,34 @@
+{
+  "version": "example-quality-v1",
+  "bindings": {
+    "motion_blur": {
+      "stream_id": "quality.rgb.motion_blur",
+      "target_stream_id": "rgb.head",
+      "field": "motion_blur",
+      "alignment": {
+        "method": "exact"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "blur",
+      "expression": {
+        "equals": {
+          "binding": "motion_blur",
+          "value": "true"
+        }
+      },
+      "aggregation": {
+        "method": "any"
+      }
+    }
+  ],
+  "hard": [],
+  "soft": [
+    "blur"
+  ],
+  "context_required": [],
+  "target_required": [],
+  "unknown_target": "withhold"
+}

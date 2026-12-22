@@ -1,0 +1,40 @@
+{
+  "contract_version": "1.0.1",
+  "path": "extensions/registry.json",
+  "registry_format": "wmdata_dataset_local_registry@v1",
+  "required_root_fields": [
+    "registry_format",
+    "schemas"
+  ],
+  "required_entry_fields": [
+    "schema_id",
+    "modality",
+    "contract_path"
+  ],
+  "required_contract_identity_fields": [
+    "schema_id",
+    "modality"
+  ],
+  "schema_id_pattern": "^[a-z][a-z0-9_.-]*/[a-z][a-z0-9_]*/[a-z][a-z0-9_]*@v[1-9][0-9]*$",
+  "modality_pattern": "^[a-z][a-z0-9_.-]*\\.[a-z][a-z0-9_]*$",
+  "reserved_standardized_modalities": [
+    "rgb",
+    "camera_pose",
+    "hand",
+    "camera_calibration",
+    "depth"
+  ],
+  "reserved_namespaces": [
+    "wmdata"
+  ],
+  "rules": [
+    "extensions/registry.json is the only local schema lookup entry point for its containing Dataset.",
+    "Every local schema_id and modality token is namespaced.",
+    "Each registry entry maps to one safe JSON contract path relative to extensions/.",
+    "The contract must self-declare the same schema_id and modality as the registry entry.",
+    "The contract must define sample/payload, time, binding, validity, and extension-specific validation requirements, but Core does not prescribe one business schema language for those definitions.",
+    "Local contracts must not override a central schema_id or reuse a centrally registered modality token.",
+    "Readers must resolve by schema_id and must not infer contracts from paths, filenames, or payload shapes.",
+    "Core validation checks deterministic lookup and self-consistency; extension-specific tooling owns deep payload-semantic validation."
+  ]
+}

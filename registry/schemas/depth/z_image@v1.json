@@ -1,0 +1,24 @@
+{
+  "schema_id": "depth/z_image@v1",
+  "modality": "depth",
+  "spatial": false,
+  "fields": [
+    {"name": "timestamp_ns", "required": true, "physical_type": "int64", "semantic_type": "trajectory_relative_nanoseconds"},
+    {"name": "depth_m", "required": true, "null_when_status": "fail", "logical_type": "float32[H,W]"},
+    {"name": "valid_mask", "required": true, "null_when_status": "fail", "logical_type": "uint8[H,W]"},
+    {"name": "status", "required": true, "physical_type": "string", "allowed_values": ["valid", "fail"]},
+    {"name": "fail_reason", "required": true, "physical_type": "string"}
+  ],
+  "semantics": {
+    "quantity": "Optical-axis Z in meters, not radial range, disparity, inverse depth or unclassified device codes.",
+    "camera_frame_C": "right-handed optical frame: +X image-right, +Y image-down, +Z optical-forward",
+    "binding": "camera_frame_id and pixel_domain_id are required. Every sample timestamp requires valid effective-from registered calibration at the same trajectory/camera/pixel binding. RGB calibration v1 is reusable only at an existing identical RGB binding; pinhole@v2 also supports a depth-only binding.",
+    "spatial_classification": "Camera-local scalar image measurement, not a point/pose already expressed in trajectory R. R-space reconstruction requires separately validated T_R_from_C; depth alone neither requires nor fabricates camera_pose.",
+    "shape": "Row-major [height,width]; both rasters are nonempty rectangular arrays, equal shape and fixed H/W per Stream, matching effective calibration dimensions. Fixed-size, variable-size and large Arrow lists are accepted, with float32/uint8 leaves and no inner nulls.",
+    "time": "Nonnegative trajectory-relative int64 nanoseconds, nondecreasing in logical sample order; duplicate times retain distinct logical samples. Native depth timing is retained; no implicit RGB resampling. trajectory_anchor is forbidden.",
+    "validity": "valid means frame decoding succeeded, including all-invalid masks. Mask contains 0 or 1. Mask=1 requires finite depth_m>0; mask=0 requires canonical depth_m=0. valid requires null fail_reason. fail requires both rasters null and nonblank fail_reason.",
+    "geometry": "For an unprojected camera ray r with r.z>0, p_C=depth_m*r/r.z. Reject rays outside the calibration domain; a positive depth code alone does not certify a valid ray or physical accuracy.",
+    "preservation": "Canonical normalization is not a native fidelity guarantee. Preserve source dtype, units/scale, invalid codes, frame identity, confidence and original bytes in a declared local contract when needed; prove native roundtrip separately.",
+    "provenance": "Quantity, scale, pixel-domain registration and timestamp origin require source evidence. Derived alignment, filtering or reconstruction uses a separate derived Stream and provenance, never overwrites source-native observations."
+  }
+}

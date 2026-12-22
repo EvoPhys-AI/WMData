@@ -1,0 +1,33 @@
+{
+  "quality": {
+    "preprocessing_backend": "cpu_tensor",
+    "device": "cuda:0",
+    "batch_size": 16,
+    "prefetch_batches": 2,
+    "resize_short_edge": 448,
+    "cpu_threads": 16,
+    "ffprobe": "ffprobe",
+    "precision_policy": "strict_fp32",
+    "encoder_weights": "/path/to/models/ARNIQA.pth",
+    "encoder_sha256": "ad2022e59b1040d5bab24f9325c10d0215956a2061248a36c15edaec3e60fcd1",
+    "regressor_weights": "/path/to/models/regressor_csiq.pth",
+    "regressor_sha256": "d2c370bf889359cd759112aace2dad00b0509f0349f26bea347a5ff3450233fc"
+  },
+  "temporal": {
+    "baseline_window_s": 8.0,
+    "baseline_guard_s": 0.25,
+    "minimum_mad_scale": 0.01
+  },
+  "visual_evidence": {
+    "quality_drop_min": 0.02,
+    "laplacian_ratio_max": 0.6,
+    "tenengrad_ratio_max": 0.9,
+    "minimum_evidence_duration_s": 0.05,
+    "sharpness_resize_short_edge": 180
+  },
+  "cvcuda_cpu_fallback": {
+    "enabled": true,
+    "quality_drop_margin": 0.005,
+    "minimum_duration_margin_frames": 1.0
+  }
+}

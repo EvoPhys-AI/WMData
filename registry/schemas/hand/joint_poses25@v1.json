@@ -1,0 +1,69 @@
+{
+  "schema_id": "hand/joint_poses25@v1",
+  "modality": "hand",
+  "spatial": true,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "joint_pose_ref",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[25,9]"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false
+    }
+  ],
+  "semantics": {
+    "coordinate_frame": "trajectory reference frame R",
+    "axes_and_handedness": "R and every joint frame are right-handed",
+    "transform_direction": "each pose is T_R_from_J",
+    "pose_layout": "[tx, ty, tz, Q[:,0], Q[:,1]]",
+    "length_unit": "meter",
+    "side_binding": "Stream.side is left or right",
+    "joint_local_frame": "-Y points toward the palm/skin exterior; -Z follows the associated bone away from wrist; +X completes the right-handed frame. Tips inherit the distal-bone direction; wrist -Z points approximately toward palm center.",
+    "joint_order": [
+      "wrist",
+      "thumb-metacarpal",
+      "thumb-phalanx-proximal",
+      "thumb-phalanx-distal",
+      "thumb-tip",
+      "index-finger-metacarpal",
+      "index-finger-phalanx-proximal",
+      "index-finger-phalanx-intermediate",
+      "index-finger-phalanx-distal",
+      "index-finger-tip",
+      "middle-finger-metacarpal",
+      "middle-finger-phalanx-proximal",
+      "middle-finger-phalanx-intermediate",
+      "middle-finger-phalanx-distal",
+      "middle-finger-tip",
+      "ring-finger-metacarpal",
+      "ring-finger-phalanx-proximal",
+      "ring-finger-phalanx-intermediate",
+      "ring-finger-phalanx-distal",
+      "ring-finger-tip",
+      "pinky-finger-metacarpal",
+      "pinky-finger-phalanx-proximal",
+      "pinky-finger-phalanx-intermediate",
+      "pinky-finger-phalanx-distal",
+      "pinky-finger-tip"
+    ],
+    "numeric_payload_fields": [
+      "joint_pose_ref"
+    ]
+  }
+}

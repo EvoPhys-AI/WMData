@@ -1,0 +1,14 @@
+[
+  {
+    "id": "example-source",
+    "family": "egodex",
+    "package_root": "/path/to/published-source",
+    "rgb_stream_ids": [
+      "rgb.head"
+    ],
+    "hand_stream_ids": [
+      "hand.native.left",
+      "hand.native.right"
+    ]
+  }
+]

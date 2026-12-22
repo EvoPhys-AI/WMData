@@ -1,0 +1,21 @@
+EvoPhys WMData
+Copyright 2026 EvoPhys Team
+
+This product includes software developed by the EvoPhys Team and released under
+the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Notices:
+
+1. Source Han Sans CN (SourceHanSansCN-Regular.otf)
+   Bundled in integrations/reviewers/assets/src/wmdata_review_assets/ solely for
+   deterministic offline typography in QC/review reports.
+   Copyright 2014-2025 Adobe (http://www.adobe.com/), with Reserved Font Name
+   'Source'. Distributed strictly under the SIL Open Font License, Version 1.1
+   (see integrations/reviewers/assets/src/wmdata_review_assets/LICENSE-SourceHanSans.txt);
+   not relicensed under Apache-2.0.
+
+2. DiffSynth-Studio / PhyStory Model Helpers
+   Portions of integrations/adapters/phystory/src/wmtrain/model/ adapt
+   Apache-2.0-licensed VAE causal-padding and indexed dataset utilities from
+   ModelScope DiffSynth-Studio and EvoPhys-AI/PhyStory (see
+   integrations/adapters/phystory/NOTICE and LICENSE.model-helpers).

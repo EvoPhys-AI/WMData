@@ -1,0 +1,116 @@
+{
+  "segment_rows": [
+    {
+      "timestamp_ns": 10000000000,
+      "end_timestamp_ns": 14000000000,
+      "segment_id": "example-caption-segment-001",
+      "status": "valid",
+      "fail_reason": null,
+      "language": "en",
+      "action": "pull right door open",
+      "arm": "right",
+      "hands_visible": "true",
+      "hands_wearing": "bare",
+      "object": "right cabinet door",
+      "destination": "outward to the right",
+      "spatial_relation": "away from cabinet interior",
+      "notes": null,
+      "contribution": "advancing",
+      "progress": 0.8,
+      "progress_scope_kind": "unknown",
+      "progress_scope_timestamp_ns": null,
+      "progress_scope_end_timestamp_ns": null,
+      "progress_scope_description": null,
+      "end_effectors": null,
+      "target_objects": null,
+      "camera_view": null,
+      "camera_motion": null,
+      "uncertainties": null
+    },
+    {
+      "timestamp_ns": 14000000000,
+      "end_timestamp_ns": 16500000000,
+      "segment_id": "example-caption-segment-002",
+      "status": "valid",
+      "fail_reason": null,
+      "language": "en",
+      "action": "release door and look inside",
+      "arm": "right",
+      "hands_visible": "false",
+      "hands_wearing": null,
+      "object": "right cabinet door",
+      "destination": null,
+      "spatial_relation": null,
+      "notes": null,
+      "contribution": "advancing",
+      "progress": 1.0,
+      "progress_scope_kind": "unknown",
+      "progress_scope_timestamp_ns": null,
+      "progress_scope_end_timestamp_ns": null,
+      "progress_scope_description": null,
+      "end_effectors": null,
+      "target_objects": null,
+      "camera_view": null,
+      "camera_motion": null,
+      "uncertainties": null
+    }
+  ],
+  "context_rows": [
+    {
+      "timestamp_ns": 10000000000,
+      "end_timestamp_ns": 16500000000,
+      "context_id": "example-caption-context-001",
+      "scope_kind": "subsequence",
+      "status": "valid",
+      "fail_reason": null,
+      "language": "en",
+      "summary": null,
+      "viewpoint": "first_person",
+      "scene_setting": null,
+      "scene_objects": null,
+      "tasks": null,
+      "state_changes": [
+        {
+          "timestamp_ns": 14000000000,
+          "object": "right cabinet door",
+          "from": "closed",
+          "to": "open"
+        }
+      ],
+      "scene_graph": [
+        {
+          "timestamp_ns": 14000000000,
+          "relations": [
+            "right cabinet door beside exposed electrical modules",
+            "electrical modules inside cabinet"
+          ]
+        }
+      ],
+      "recoveries": [],
+      "instruction_variants": null,
+      "performance_review": null,
+      "completion_outcome": null,
+      "completion_success_predicate": null,
+      "completion_completed_at_ns": null,
+      "completion_goal_reached_at_ns": null,
+      "completion_undone_at_ns": null,
+      "completion_undone_by": null,
+      "completion_reason": null,
+      "issues": [],
+      "key_events_status": "provided"
+    }
+  ],
+  "key_event_rows": [
+    {
+      "timestamp_ns": 14000000000,
+      "event_id": "example-caption-context-001-event-001",
+      "context_stream_id": "caption-pilot-sample-context",
+      "context_id": "example-caption-context-001",
+      "language": "en",
+      "label": "Open the right cabinet door",
+      "kind": "subgoal_complete",
+      "outcome": "success",
+      "note": ""
+    }
+  ]
+}

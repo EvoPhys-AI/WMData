@@ -1,0 +1,63 @@
+name: Integration H2O converter
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/integration-h2o.yml"
+      - ".github/actions/setup-media/**"
+      - "pyproject.toml"
+      - "registry/**"
+      - "src/**"
+      - "standard/**"
+      - "converters/h2o/**"
+      - "integrations/readers/python/**"
+  pull_request:
+    paths:
+      - ".github/workflows/integration-h2o.yml"
+      - ".github/actions/setup-media/**"
+      - "pyproject.toml"
+      - "registry/**"
+      - "src/**"
+      - "standard/**"
+      - "converters/h2o/**"
+      - "integrations/readers/python/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            converters/h2o/pyproject.toml
+            integrations/readers/python/pyproject.toml
+      - name: Set up media tools
+        uses: ./.github/actions/setup-media
+        timeout-minutes: 5
+      - name: Install Core, H2O and Reader for roundtrip tests
+        run: |
+          python -m pip install -e ".[test]"
+          python -m pip install -e "./integrations/readers/python[test]" -e "./converters/h2o[test]"
+      - name: Test
+        run: python -m pytest converters/h2o/tests
+      - name: Build and install wheel smoke test
+        run: |
+          smoke_dir=$(mktemp -d)
+          python -m pip wheel --no-deps --wheel-dir "$smoke_dir" .
+          python -m pip wheel --no-deps --wheel-dir "$smoke_dir" ./converters/h2o
+          core_wheel=$(find "$smoke_dir" -maxdepth 1 -name 'evophys_wmdata_standard-*.whl' -print -quit)
+          h2o_wheel=$(find "$smoke_dir" -maxdepth 1 -name 'wmdata_h2o-*.whl' -print -quit)
+          python -m venv --system-site-packages "$smoke_dir/venv"
+          "$smoke_dir/venv/bin/python" -m pip install --force-reinstall --no-deps "$core_wheel" "$h2o_wheel"
+          cd "$smoke_dir"
+          "$smoke_dir/venv/bin/python" -c 'from wmdata_standard.depth import DEPTH_SCHEMA_ID; from wmdata_standard.contracts import registered_schemas; from wmdata_h2o.adapter import write_depth; schemas = registered_schemas()["schemas"]; assert DEPTH_SCHEMA_ID in schemas; assert "camera_calibration/pinhole@v2" in schemas; assert callable(write_depth)'
+          "$smoke_dir/venv/bin/wmdata-h2o" --help >/dev/null
+      - name: Compile
+        run: >-
+          python -m compileall -q converters/h2o/src
+          converters/h2o/tests

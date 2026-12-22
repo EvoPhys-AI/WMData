@@ -1,0 +1,34 @@
+{
+  "schema_id": "evophys/quality/pose_jump@v1",
+  "modality": "evophys.quality",
+  "operator_id": "pose_jump",
+  "label_fields": [
+    "pose_jump_candidate"
+  ],
+  "target_schemas": [
+    "camera_pose/pose9@v1"
+  ],
+  "semantics": {
+    "pose_jump_candidate": "Single-step SE(3) camera pose discontinuity candidate"
+  },
+  "sample_contract": "One row per original target sample, in logical order; zero samples have no payload.",
+  "time_contract": "Exact target int64 timestamps, without resampling. Samples repeating the previous pose9 are folded into the next changing sample's step and are never true.",
+  "binding_contract": "First provenance reference is the target pose Stream. It runs per pose Stream; merging the same event across cameras is left to downstream statistics.",
+  "validity_contract": "String true/false/unknown. True means the named predicate hit, not automatic exclusion. Unknown is not false. Execution errors prevent publication.",
+  "features": [
+    "pose_series"
+  ],
+  "storage": {
+    "content_type": "evophys/quality/pose_jump",
+    "storage_type": "parquet",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": [
+    "Core deep input/output validation",
+    "source payload and metadata preservation",
+    "exact target timestamps and count",
+    "one label field with three-valued strings",
+    "complete bound result-set recomputation",
+    "versioned algorithm and persisted instance configuration"
+  ]
+}

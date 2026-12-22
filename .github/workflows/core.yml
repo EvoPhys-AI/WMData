@@ -1,0 +1,88 @@
+name: Core
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/core.yml"
+      - ".github/actions/setup-media/**"
+      - "CHANGELOG.md"
+      - "README.md"
+      - "docs/**"
+      - "examples/**"
+      - "protocol/**"
+      - "pyproject.toml"
+      - "setup.py"
+      - "registry/**"
+      - "scripts/**"
+      - "src/**"
+      - "standard/**"
+      - "tests/**"
+      - "converters/h2o/**"
+      - "integrations/readers/python/**"
+  pull_request:
+    paths:
+      - ".github/workflows/core.yml"
+      - ".github/actions/setup-media/**"
+      - "CHANGELOG.md"
+      - "README.md"
+      - "docs/**"
+      - "examples/**"
+      - "protocol/**"
+      - "pyproject.toml"
+      - "setup.py"
+      - "registry/**"
+      - "scripts/**"
+      - "src/**"
+      - "standard/**"
+      - "tests/**"
+      - "converters/h2o/**"
+      - "integrations/readers/python/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dependencies: current
+            arrow: "pyarrow>=16.1"
+            numpy: "numpy>=1.26"
+          - dependencies: minimum
+            arrow: "pyarrow==16.1.0"
+            numpy: "numpy==1.26.4"
+    name: Core and depth (${{ matrix.dependencies }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            converters/h2o/pyproject.toml
+            integrations/readers/python/pyproject.toml
+      - name: Set up media tools
+        uses: ./.github/actions/setup-media
+        timeout-minutes: 5
+      - name: Install
+        run: >-
+          python -m pip install -e ".[test]"
+          -e "integrations/readers/python[test]" -e "converters/h2o[test]"
+          "${{ matrix.arrow }}" "${{ matrix.numpy }}"
+      - name: Check Central Registry append-only history (pull request)
+        if: github.event_name == 'pull_request'
+        run: python scripts/check_registry_append_only.py --base-ref "${{ github.event.pull_request.base.sha }}"
+      - name: Check Central Registry append-only history (push)
+        if: github.event_name == 'push' && !github.event.forced && github.event.before != '0000000000000000000000000000000000000000'
+        run: python scripts/check_registry_append_only.py --base-ref "${{ github.event.before }}"
+      - name: Test
+        run: |
+          python -m pytest tests converters/h2o/tests integrations/readers/python/tests
+      - name: Compile
+        run: >-
+          python -m compileall -q src tests scripts

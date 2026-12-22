@@ -1,0 +1,63 @@
+{
+  "schema_id": "hand/landmarks21@v1",
+  "modality": "hand",
+  "spatial": true,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "positions_ref",
+      "required": true,
+      "null_when_status": "fail",
+      "logical_type": "float32[21,3]"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false
+    }
+  ],
+  "semantics": {
+    "coordinate_frame": "trajectory reference frame R",
+    "axes_and_handedness": "R is right-handed and stable within the trajectory",
+    "transform_direction": "positions_ref are point coordinates expressed in R",
+    "length_unit": "meter",
+    "side_binding": "Stream.side is left or right",
+    "landmark_order": [
+      "wrist",
+      "thumb_cmc",
+      "thumb_mcp",
+      "thumb_ip",
+      "thumb_tip",
+      "index_mcp",
+      "index_pip",
+      "index_dip",
+      "index_tip",
+      "middle_mcp",
+      "middle_pip",
+      "middle_dip",
+      "middle_tip",
+      "ring_mcp",
+      "ring_pip",
+      "ring_dip",
+      "ring_tip",
+      "little_mcp",
+      "little_pip",
+      "little_dip",
+      "little_tip"
+    ],
+    "numeric_payload_fields": [
+      "positions_ref"
+    ]
+  }
+}

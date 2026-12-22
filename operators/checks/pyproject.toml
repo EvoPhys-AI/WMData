@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmdata-checks"
+version = "0.3.0"
+description = "Independent quality checks and batched WMData publication"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+dependencies = [
+  "evophys-wmdata-standard>=1.4,<2",
+  "wmdata-operator-support>=0.1,<1",
+  "evophys-wmdata-qc>=0.1,<1",
+  "numpy>=1.26",
+  "av>=12",
+  "opencv-python-headless>=4.10",
+  "Pillow>=10",
+  "pyarrow>=16.1",
+]
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+gpu = ["cupy-cuda13x>=14.2,<15", "PyNvVideoCodec>=2.2.3,<3", "av>=19,<20", "numpy>=2,<2.6"]
+
+[project.scripts]
+wmdata-checks = "wmdata_checks.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wmdata_checks = ["schemas/*.json", "hand/**/*.json", "hand/**/*.cu", "vision/**/*.json", "vision/**/*.cu"]

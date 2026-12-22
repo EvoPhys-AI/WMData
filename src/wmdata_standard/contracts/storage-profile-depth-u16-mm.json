@@ -1,0 +1,317 @@
+{
+  "profile_id": "wmdata_depth_u16_mm_v1",
+  "allowed_object_roots": [
+    "data",
+    "extensions"
+  ],
+  "tables": {
+    "files": {
+      "path": "meta/files.parquet",
+      "required_fields": [
+        "file_id",
+        "relative_path",
+        "storage_type",
+        "content_type",
+        "format_version",
+        "byte_size",
+        "checksum"
+      ],
+      "conditional_fields": {
+        "video_codec": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_width": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_height": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_pixel_format": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_time_base_num": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_time_base_den": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_gop_size": {
+          "storage_types": [
+            "video"
+          ],
+          "required_when_applicable": true
+        }
+      },
+      "forbidden_fields": [
+        "video_spec_id"
+      ],
+      "unique_fields": [
+        "file_id",
+        "relative_path"
+      ],
+      "checksum_grammar": "<algorithm>:<value>"
+    },
+    "extents": {
+      "path": "meta/extents.parquet",
+      "required_fields": [
+        "stream_id",
+        "logical_sample_start",
+        "logical_sample_count",
+        "file_id"
+      ],
+      "conditional_fields": {
+        "row_group_id": {
+          "storage_types": [
+            "parquet"
+          ]
+        },
+        "video_pts_start": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_frame_pts": {
+          "storage_types": [
+            "video"
+          ]
+        },
+        "video_timestamp_ns": {
+          "storage_types": [
+            "video"
+          ]
+        }
+      },
+      "reserved_fields": {
+        "row_offset_in_group": "MUST be null in this profile; reserved for a future separately registered packed profile."
+      }
+    }
+  },
+  "format_versions": {
+    "parquet": [
+      "parquet_aligned_v1",
+      "parquet_depth_u16_mm_v1"
+    ],
+    "video": []
+  },
+  "open_format_version_storage_types": [
+    "video"
+  ],
+  "content_types": {
+    "quality/rgb_exception": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "quality/rgb_exception@v1"
+      ]
+    },
+    "quality/motion_blur": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "quality/motion_blur@v1",
+        "quality/motion_blur@v2"
+      ]
+    },
+    "rgb_video": {
+      "storage_type": "video",
+      "schema_ids": [
+        "rgb/frames@v1"
+      ]
+    },
+    "depth_image": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "depth/z_image@v1"
+      ],
+      "format_versions": [
+        "parquet_depth_u16_mm_v1"
+      ]
+    },
+    "camera_pose": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "camera_pose/pose9@v1"
+      ]
+    },
+    "camera_calibration": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "camera_calibration/pinhole@v1",
+        "camera_calibration/opencv_radtan5@v1",
+        "camera_calibration/opencv_fisheye4@v1",
+        "camera_calibration/fisheye624@v1",
+        "camera_calibration/double_sphere@v1",
+        "camera_calibration/pinhole@v2"
+      ]
+    },
+    "hand_landmarks": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "hand/landmarks21@v1"
+      ]
+    },
+    "hand_joint_poses": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "hand/joint_poses25@v1"
+      ]
+    },
+    "wrist_pose": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "hand/wrist_pose@v1"
+      ]
+    },
+    "hand_mano": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "hand/mano@v1",
+        "hand/mano_flat_mean@v1",
+        "hand/mano_wilor@v1"
+      ]
+    },
+    "caption/segment": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "caption/segment@v1"
+      ]
+    },
+    "caption/context": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "caption/context@v1"
+      ]
+    },
+    "caption/key_event": {
+      "storage_type": "parquet",
+      "schema_ids": [
+        "caption/key_event@v1"
+      ]
+    }
+  },
+  "required_stream_content_types": {
+    "depth/z_image@v1": [
+      "depth_image"
+    ],
+    "camera_calibration/pinhole@v2": [
+      "camera_calibration"
+    ],
+    "quality/rgb_exception@v1": [
+      "quality/rgb_exception"
+    ],
+    "quality/motion_blur@v1": [
+      "quality/motion_blur"
+    ],
+    "quality/motion_blur@v2": [
+      "quality/motion_blur"
+    ],
+    "rgb/frames@v1": [
+      "rgb_video"
+    ],
+    "camera_pose/pose9@v1": [
+      "camera_pose"
+    ],
+    "camera_calibration/pinhole@v1": [
+      "camera_calibration"
+    ],
+    "camera_calibration/opencv_radtan5@v1": [
+      "camera_calibration"
+    ],
+    "camera_calibration/opencv_fisheye4@v1": [
+      "camera_calibration"
+    ],
+    "camera_calibration/fisheye624@v1": [
+      "camera_calibration"
+    ],
+    "camera_calibration/double_sphere@v1": [
+      "camera_calibration"
+    ],
+    "hand/landmarks21@v1": [
+      "hand_landmarks"
+    ],
+    "hand/joint_poses25@v1": [
+      "hand_joint_poses"
+    ],
+    "hand/wrist_pose@v1": [
+      "wrist_pose"
+    ],
+    "hand/mano@v1": [
+      "hand_mano"
+    ],
+    "hand/mano_flat_mean@v1": [
+      "hand_mano"
+    ],
+    "hand/mano_wilor@v1": [
+      "hand_mano"
+    ],
+    "caption/segment@v1": [
+      "caption/segment"
+    ],
+    "caption/context@v1": [
+      "caption/context"
+    ],
+    "caption/key_event@v1": [
+      "caption/key_event"
+    ]
+  },
+  "parquet_reference_profile": {
+    "profile_id": "parquet_aligned_v1",
+    "rules": [
+      "Pool files by compatible content/schema.",
+      "Multiple trajectories MAY share one File.",
+      "Each Extent owns one complete row group.",
+      "Packed row groups are not part of wmdata_base_storage_v1 and require a future separately registered storage profile.",
+      "Row-group size, target file size, and compression level are not Core semantics."
+    ]
+  },
+  "video_reference_profile": {
+    "rules": [
+      "Each video object has one coherent codec/dimension/pixel-format/time-base contract and any applicable GOP contract in files.parquet.",
+      "Core 1.0 does not freeze one video format_version, ownership pattern, transcode policy, or decoded-frame partition rule; those choices belong in the Conversion Plan or a separately registered storage profile.",
+      "One or more RGB Streams MAY reference a compatible video File when its file-level declarations and every Extent locator remain accurate.",
+      "Each RGB video Extent carries video_frame_pts and video_timestamp_ns arrays whose order is the logical sample order and whose length equals logical_sample_count.",
+      "Semantic timestamps come from video_timestamp_ns; video_frame_pts and video_pts_start are physical locators.",
+      "Every video Extent starts at a random-access keyframe.",
+      "video_gop_size is required when applicable and is interpreted by the chosen video format or publication contract; Core 1.0 freezes no cross-format GOP rule."
+    ]
+  },
+  "depth_physical_contract": {
+    "schema_id": "depth/z_image@v1",
+    "content_type": "depth_image",
+    "storage_type": "parquet",
+    "format_version": "parquet_depth_u16_mm_v1",
+    "depth_column": "depth_mm",
+    "depth_leaf_type": "uint16",
+    "decode": "float32(code) / float32(1000)",
+    "invalid_code": 0,
+    "valid_mask_leaf_type": "uint8",
+    "logical_depth_column": "depth_m",
+    "logical_depth_leaf_type": "float32",
+    "source_requirement": "Exact uint16 millimetre source codes; arbitrary float32 quantization is forbidden.",
+    "required_columns": {
+      "timestamp_ns": "int64",
+      "depth_mm": "list<list<uint16>>",
+      "valid_mask": "list<list<uint8>>",
+      "status": "string",
+      "fail_reason": "string"
+    },
+    "rules": [
+      "Valid frames require nonnull rectangular rasters with equal dimensions and no null pixels.",
+      "mask=1 requires code>0; mask=0 requires code=0; mask must be 0 or 1.",
+      "status=valid requires null fail_reason.",
+      "status=fail requires null rasters and nonempty fail_reason.",
+      "timestamp_ns must be nonnegative and nondecreasing; dimensions remain fixed per Stream.",
+      "All depth streams in this profile use parquet_depth_u16_mm_v1."
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmdata-motion-blur"
+version = "0.1.0"
+description = "motion_blur WMData annotation operator"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+dependencies = ["evophys-wmdata-standard>=1.1.0,<2", "numpy>=1.26", "av>=12", "PyYAML>=6"]
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+inference = ["torch>=2.4", "torchvision>=0.19"]
+cuda-preprocess = ["cupy-cuda13x>=14.2,<15"]
+
+[project.scripts]
+wmdata-motion-blur = "wmdata_motion_blur.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"video_preprocess.motion_blur" = ["*.cu"]

@@ -1,0 +1,113 @@
+{
+  "registry_format": "wmdata_central_registry@v1",
+  "specification_revision": "1.3.0",
+  "wmdata_version": "1.0",
+  "schema_id_pattern": "^[a-z][a-z0-9_]*/[a-z][a-z0-9_]*@v[1-9][0-9]*$",
+  "schemas": [
+    {
+      "schema_id": "quality/motion_blur@v2",
+      "modality": "quality",
+      "contract_path": "schemas/quality/motion_blur@v2.json"
+    },
+    {
+      "schema_id": "quality/rgb_exception@v1",
+      "modality": "quality",
+      "contract_path": "schemas/quality/rgb_exception@v1.json"
+    },
+    {
+      "schema_id": "quality/motion_blur@v1",
+      "modality": "quality",
+      "contract_path": "schemas/quality/motion_blur@v1.json"
+    },
+    {
+      "schema_id": "camera_calibration/fisheye624@v1",
+      "modality": "camera_calibration",
+      "contract_path": "schemas/camera_calibration/fisheye624@v1.json"
+    },
+    {
+      "schema_id": "camera_calibration/double_sphere@v1",
+      "modality": "camera_calibration",
+      "contract_path": "schemas/camera_calibration/double_sphere@v1.json"
+    },
+    {
+      "schema_id": "camera_calibration/opencv_fisheye4@v1",
+      "modality": "camera_calibration",
+      "contract_path": "schemas/camera_calibration/opencv_fisheye4@v1.json"
+    },
+    {
+      "schema_id": "camera_calibration/opencv_radtan5@v1",
+      "modality": "camera_calibration",
+      "contract_path": "schemas/camera_calibration/opencv_radtan5@v1.json"
+    },
+    {
+      "schema_id": "camera_calibration/pinhole@v1",
+      "modality": "camera_calibration",
+      "contract_path": "schemas/camera_calibration/pinhole@v1.json"
+    },
+    {
+      "schema_id": "camera_pose/pose9@v1",
+      "modality": "camera_pose",
+      "contract_path": "schemas/camera_pose/pose9@v1.json"
+    },
+    {
+      "schema_id": "hand/joint_poses25@v1",
+      "modality": "hand",
+      "contract_path": "schemas/hand/joint_poses25@v1.json"
+    },
+    {
+      "schema_id": "hand/landmarks21@v1",
+      "modality": "hand",
+      "contract_path": "schemas/hand/landmarks21@v1.json"
+    },
+    {
+      "schema_id": "hand/mano@v1",
+      "modality": "hand",
+      "contract_path": "schemas/hand/mano@v1.json"
+    },
+    {
+      "schema_id": "hand/mano_flat_mean@v1",
+      "modality": "hand",
+      "contract_path": "schemas/hand/mano_flat_mean@v1.json"
+    },
+    {
+      "schema_id": "hand/wrist_pose@v1",
+      "modality": "hand",
+      "contract_path": "schemas/hand/wrist_pose@v1.json"
+    },
+    {
+      "schema_id": "rgb/frames@v1",
+      "modality": "rgb",
+      "contract_path": "schemas/rgb/frames@v1.json"
+    },
+    {
+      "schema_id": "depth/z_image@v1",
+      "modality": "depth",
+      "contract_path": "schemas/depth/z_image@v1.json"
+    },
+    {
+      "schema_id": "camera_calibration/pinhole@v2",
+      "modality": "camera_calibration",
+      "contract_path": "schemas/camera_calibration/pinhole@v2.json"
+    },
+    {
+      "schema_id": "caption/segment@v1",
+      "modality": "caption",
+      "contract_path": "schemas/caption/segment@v1.json"
+    },
+    {
+      "schema_id": "caption/context@v1",
+      "modality": "caption",
+      "contract_path": "schemas/caption/context@v1.json"
+    },
+    {
+      "schema_id": "caption/key_event@v1",
+      "modality": "caption",
+      "contract_path": "schemas/caption/key_event@v1.json"
+    },
+    {
+      "schema_id": "hand/mano_wilor@v1",
+      "modality": "hand",
+      "contract_path": "schemas/hand/mano_wilor@v1.json"
+    }
+  ]
+}

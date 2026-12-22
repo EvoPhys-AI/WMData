@@ -1,0 +1,16 @@
+{
+  "operators": [
+    "rgb_near_black",
+    "rgb_near_white",
+    "rgb_stripe",
+    "overexposure",
+    "pose_static",
+    "image_static",
+    "capture_gap",
+    "joint_static",
+    "image_pose_conflict"
+  ],
+  "backend": "cpu",
+  "vision": {},
+  "ffprobe_timeout_seconds": 600
+}

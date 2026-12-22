@@ -1,0 +1,30 @@
+{
+  "schema_id": "hand/mano_wilor@v1",
+  "modality": "hand",
+  "spatial": true,
+  "fields": [
+    {"name": "timestamp_ns", "required": true, "semantic_type": "trajectory_relative_nanoseconds"},
+    {"name": "wrist_ref", "required": true, "null_when_status": "fail", "logical_type": "float32[3]"},
+    {"name": "global_orient_ref", "required": true, "null_when_status": "fail", "logical_type": "float32[3,3]"},
+    {"name": "hand_pose", "required": true, "null_when_status": "fail", "logical_type": "float32[15,3,3]"},
+    {"name": "betas", "required": true, "null_when_status": "fail", "logical_type": "float32[10]"},
+    {"name": "estimate_kind", "required": true, "allowed_values": ["measured", "predicted", "missing"]},
+    {"name": "raw_observations", "required": false},
+    {"name": "status", "required": true, "allowed_values": ["valid", "fail"]},
+    {"name": "fail_reason", "required": false}
+  ],
+  "semantics": {
+    "coordinate_frame": "trajectory reference frame R",
+    "length_unit": "meter",
+    "timeline": "One row per reference-camera RGB sample on its trajectory-relative timestamp_ns. Each Stream binds one physical hand side. Optional observations retain their own camera timestamp and video index.",
+    "provenance": "Derived WiLoR MANO streams publish with method_id evophys/wilor_mano@v1, references to the selected reference RGB, camera pose and calibration, and the effective tool and configuration identifiers.",
+    "side_binding": "Stream.side is the observed physical hand. Both sides evaluate the exact WiLoR RIGHT MANO asset. S=diag(-1,1,1) for left and identity for right. Reverse triangle winding for the mirrored mesh.",
+    "pose": "Use the 15 full local rotation matrices directly in right-model kinematic order, with no PCA or added pose mean (MANOLayer matrix input). Use the ten stored shape coefficients unchanged.",
+    "fused_mesh": "Evaluate right MANO with identity global rotation, hand_pose and betas to obtain vertices V and shaped wrist J0. For column vectors, V_R = wrist_ref + global_orient_ref S (V - J0). The wrist anchor is the finalized landmark zero. global_orient_ref is a proper rotation derived from the filtered reference-frame wrist. The fused parametric surface and independently optimized temporal landmarks are distinct estimates.",
+    "raw_mesh": "Each list entry is one pre-gate WiLoR observation, including rejected detections. Evaluate the right model with global_orient_local, hand_pose and betas to obtain V_local. V_C = camera_from_local (S V_local + translation_local). Apply the rigid ref_from_camera to V_C. pred_cam is the unmodified network crop-space camera vector [scale, tx, ty]. It can be null for an external estimator without this output. translation_local already accounts for crop unmirroring. Preserve capture time and source video index per observation.",
+    "raw_fields": {"camera_id": "string", "video_index": "int64", "camera_timestamp_ns": "int64", "accepted": "bool", "global_orient_local": "float64[3,3]", "hand_pose": "float64[15,3,3]", "betas": "float64[10]", "pred_cam": "float64[3]", "translation_local": "float64[3]", "camera_from_local": "float64[3,3]", "ref_from_camera": "float64[4,4]"},
+    "validity": "A failed fused estimate has null primary numeric fields and estimate_kind=missing. An absent raw_observations column means per-camera observations were not retained. When present, this column contains a non-null list on every row, including failed fused estimates. An empty list then means no WiLoR observation.",
+    "model_assets": "Parquet schema metadata wilor_assets identifies the right MANO model, checkpoint, configuration, detector and mean parameters by SHA-256. mano_dtype records the model execution precision for replay.",
+    "numeric_payload_fields": ["wrist_ref", "global_orient_ref", "hand_pose", "betas"]
+  }
+}

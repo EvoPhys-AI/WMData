@@ -1,0 +1,19 @@
+{
+  "hand": {
+    "max_continuity_gap_ms": 100.0,
+    "bone_length_jump_absolute_m": 0.01,
+    "bone_length_jump_relative": 0.2,
+    "bone_min_length_m": 0.0001,
+    "motion_min_displacement_m": 0.02,
+    "motion_speed_warning_mps": 2.0,
+    "motion_fastgarland_speed_warning_mps": 1.5,
+    "motion_baseline_mad_multiplier": 6.0,
+    "motion_context_window_ms": 250.0,
+    "motion_min_baseline_edges": 4,
+    "wrist_landmark_origin_error_m": 0.02,
+    "enable_wrist_consistency": false,
+    "wrist_landmark_pairs": [],
+    "motion_source_methods": {},
+    "stream_overrides": {}
+  }
+}

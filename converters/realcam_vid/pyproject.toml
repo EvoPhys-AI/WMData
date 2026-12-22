@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmdata-realcam-vid"
+version = "0.1.0"
+description = "Non-normative RealCam-Vid source converter for EvoPhys WMData"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+dependencies = ['evophys-wmdata-standard>=1.1.0,<2', 'numpy>=1.26', 'pyarrow>=16.1']
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[project.optional-dependencies]
+test = ["pytest>=8", "av>=12"]
+
+[project.scripts]
+wmdata-realcam-vid = "wmdata_realcam_vid.adapter:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

@@ -1,0 +1,62 @@
+name: Set up media tools
+description: Reuse working FFmpeg tools or install them with cached Ubuntu packages.
+
+runs:
+  using: composite
+  steps:
+    - name: Check media tools
+      id: media
+      shell: bash
+      run: |
+        if ffmpeg -version >/dev/null 2>&1 && ffprobe -version >/dev/null 2>&1; then
+          echo "installed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "installed=false" >> "$GITHUB_OUTPUT"
+          . /etc/os-release
+          echo "distribution=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "archives=$RUNNER_TEMP/wmdata-ci-media-debs" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/wmdata-ci-media-debs"
+        fi
+
+    - name: Restore media package downloads
+      id: cache
+      if: steps.media.outputs.installed != 'true'
+      uses: actions/cache/restore@v4
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: 2
+      with:
+        # Cache only downloaded packages, never installed system files or apt locks.
+        path: ${{ steps.media.outputs.archives }}/*.deb
+        key: media-debs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.media.outputs.distribution }}-${{ steps.media.outputs.image }}
+        restore-keys: |
+          media-debs-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.media.outputs.distribution }}-
+
+    - name: Install missing media tools
+      if: steps.media.outputs.installed != 'true'
+      shell: bash
+      run: |
+        apt_options=(
+          -o Acquire::Retries=1
+          -o Acquire::http::Timeout=20
+          -o Acquire::https::Timeout=20
+          -o "Dir::Cache::archives=${{ steps.media.outputs.archives }}"
+          -o APT::Keep-Downloaded-Packages=true
+          -o Binary::apt-get::APT::Keep-Downloaded-Packages=true
+        )
+        sudo apt-get "${apt_options[@]}" update
+        sudo apt-get "${apt_options[@]}" install -y --no-install-recommends ffmpeg
+
+    - name: Verify media tools
+      shell: bash
+      run: |
+        ffmpeg -version
+        ffprobe -version
+
+    # Save before product tests: their result must not discard a successful install.
+    - name: Save media package downloads
+      if: steps.media.outputs.installed != 'true' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.media.outputs.archives }}/*.deb
+        key: ${{ steps.cache.outputs.cache-primary-key }}

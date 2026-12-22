@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EvoPhys-AI/WMData/blob/main/src/wmdata_standard/contracts/dataset.schema.json",
+  "title": "EvoPhys WMData Core 1.0 dataset.json",
+  "type": "object",
+  "required": [
+    "wmdata_version",
+    "dataset_id",
+    "dataset_version",
+    "storage_profile"
+  ],
+  "properties": {
+    "wmdata_version": {
+      "const": "1.0"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "storage_profile": {
+      "enum": [
+        "wmdata_base_storage_v1",
+        "wmdata_depth_u16_mm_v1"
+      ]
+    },
+    "canonical_clock": false,
+    "default_units": false,
+    "schema_registry_version": false
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,71 @@
+name: Source converters
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/converters.yml"
+      - ".github/actions/setup-media/**"
+      - "pyproject.toml"
+      - "registry/**"
+      - "src/**"
+      - "standard/**"
+      - "converters/**"
+      - "integrations/readers/python/**"
+  pull_request:
+    paths:
+      - ".github/workflows/converters.yml"
+      - ".github/actions/setup-media/**"
+      - "pyproject.toml"
+      - "registry/**"
+      - "src/**"
+      - "standard/**"
+      - "converters/**"
+      - "integrations/readers/python/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            integrations/readers/python/pyproject.toml
+            converters/egodex/pyproject.toml
+            converters/egoverse/pyproject.toml
+            converters/h2o/pyproject.toml
+            converters/holoassist/pyproject.toml
+            converters/realcam_vid/pyproject.toml
+      - name: Set up media tools
+        uses: ./.github/actions/setup-media
+        timeout-minutes: 5
+      - name: Install Core, Reader, and all five public converters
+        run: |
+          python -m pip install -e ".[test]" -e "./integrations/readers/python[test]"
+          python -m pip install \
+            -e "./converters/egodex[test]" \
+            -e "./converters/egoverse[test]" \
+            -e "./converters/h2o[test]" \
+            -e "./converters/holoassist[test]" \
+            -e "./converters/realcam_vid[test]"
+      - name: Test all five public converters
+        run: |
+          python -m pytest \
+            converters/egodex/tests \
+            converters/egoverse/tests \
+            converters/h2o/tests \
+            converters/holoassist/tests \
+            converters/realcam_vid/tests
+      - name: Check converter CLI entry points and compile sources
+        run: |
+          wmdata-egodex --help >/dev/null
+          wmdata-egoverse --help >/dev/null
+          wmdata-h2o --help >/dev/null
+          wmdata-holoassist --help >/dev/null
+          wmdata-realcam-vid --help >/dev/null
+          python -m compileall -q converters

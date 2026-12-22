@@ -1,0 +1,56 @@
+name: Installed Python packages
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/packages.yml"
+      - ".github/actions/setup-media/**"
+      - "scripts/check_packages.py"
+      - "scripts/test_check_packages.py"
+      - "pyproject.toml"
+      - "README.md"
+      - "setup.py"
+      - "src/**"
+      - "registry/**"
+      - "converters/**"
+      - "operators/**"
+      - "integrations/**"
+  pull_request:
+    paths:
+      - ".github/workflows/packages.yml"
+      - ".github/actions/setup-media/**"
+      - "scripts/check_packages.py"
+      - "scripts/test_check_packages.py"
+      - "pyproject.toml"
+      - "README.md"
+      - "setup.py"
+      - "src/**"
+      - "registry/**"
+      - "converters/**"
+      - "operators/**"
+      - "integrations/**"
+
+jobs:
+  wheels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            converters/*/pyproject.toml
+            operators/*/pyproject.toml
+            integrations/**/pyproject.toml
+      - name: Set up media tools
+        uses: ./.github/actions/setup-media
+      - name: Test package discovery
+        run: python -m unittest discover -s scripts -p test_check_packages.py
+      - name: Build all first-party wheels once
+        run: python scripts/check_packages.py build --wheel-dir "$RUNNER_TEMP/wheels"
+      - name: Check each package with only its declared dependencies
+        run: python scripts/check_packages.py check --wheel-dir "$RUNNER_TEMP/wheels"

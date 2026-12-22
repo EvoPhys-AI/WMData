@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "side": {
+    "left": "#2676D2",
+    "right": "#ED7D31",
+    "unknown": "#7A7A7A"
+  },
+  "method": {
+    "baseline": {"linestyle": "--", "linewidth": 1.25, "alpha": 0.78, "marker_fill": false},
+    "candidate": {"linestyle": "-", "linewidth": 2.0, "alpha": 0.95, "marker_fill": true}
+  },
+  "status": {
+    "measured": "#1B9E77",
+    "predicted": "#E6AB02",
+    "fail": "#D95F02",
+    "unknown": "#B8B8B8"
+  },
+  "background": "#FAFAF8",
+  "grid": "#D9D9D4",
+  "text": "#222222"
+}

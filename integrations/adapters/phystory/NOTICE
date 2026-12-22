@@ -1,0 +1,11 @@
+The wmtrain/model data helpers are adapted from the Apache-2.0-licensed
+EvoPhys-AI/PhyStory preprocessing and indexed Dataset utilities, including
+CausalConv3d and ResidualBlock VAE encoding adaptations derived from ModelScope
+DiffSynth-Studio (Apache-2.0). Their Apache License is retained in
+LICENSE.model-helpers. The adapter namespaces the helpers, removes the legacy
+training entry point, and adds independent Policy views, lossless latent
+storage, and portable execution/publication support.
+
+The model implementation, diffsynth package, model weights, tokenizer assets,
+and prompt embeddings are not distributed in this package. Users supply a
+compatible PhyStory model checkout and separately licensed model assets.

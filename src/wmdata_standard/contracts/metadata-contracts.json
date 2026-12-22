@@ -1,0 +1,102 @@
+{
+  "contract_version": "1.0",
+  "timestamp_origins": [
+    "sensor_capture",
+    "synchronized_capture",
+    "container_pts",
+    "derived_cfr",
+    "trajectory_anchor"
+  ],
+  "trajectory_statuses": ["ready", "partial", "quarantine"],
+  "provenance_origins": ["native", "exact_conversion", "fitted", "derived"],
+  "method_id_pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+$",
+  "tables": {
+    "trajectories": {
+      "path": "meta/trajectories.parquet",
+      "required_fields": ["trajectory_index", "trajectory_id", "status"],
+      "optional_fields": [
+        "source_recording_id",
+        "parent_recording_id",
+        "participant_group_id"
+      ],
+      "unique_fields": ["trajectory_index", "trajectory_id"],
+      "forbidden_fields": ["dataset_id", "deprecated"]
+    },
+    "streams": {
+      "path": "meta/streams.parquet",
+      "required_fields": [
+        "stream_id",
+        "trajectory_index",
+        "modality",
+        "schema_id",
+        "sample_count",
+        "timestamp_origin",
+        "provenance_id"
+      ],
+      "conditional_fields": {
+        "camera_frame_id": {
+          "modalities": ["rgb", "camera_pose", "camera_calibration", "depth"]
+        },
+        "pixel_domain_id": {
+          "modalities": ["rgb", "camera_calibration", "depth"]
+        },
+        "side": {
+          "modalities": ["hand"],
+          "allowed_values": ["left", "right"]
+        }
+      },
+      "unique_fields": ["stream_id"],
+      "value_constraints": {
+        "stream_id": "nonempty_string",
+        "sample_count": "nonnegative_integer"
+      },
+      "forbidden_fields": [
+        "representation_type",
+        "coordinate_schema_id",
+        "camera_frame_kind",
+        "world_anchor_camera_frame_id",
+        "reference_frame_id",
+        "origin",
+        "method_id",
+        "source_refs"
+      ]
+    },
+    "provenance": {
+      "path": "meta/provenance.parquet",
+      "required_fields": ["provenance_id", "origin", "source_refs"],
+      "conditional_fields": {
+        "method_id": {"required_when_origin_is_not": "native"},
+        "code_version": {"required_when_origin_in": ["fitted", "derived"]},
+        "config_digest": {
+          "required_when_origin_in": ["fitted", "derived"],
+          "and_configuration_affects_output": true
+        }
+      },
+      "unique_fields": ["provenance_id"],
+      "source_ref_fields": ["kind", "namespace", "object_id", "checksum"],
+      "source_ref_semantics": "kind, namespace, and object_id are defined by the source system or Conversion Plan; Core 1.0 does not freeze their value grammar or dependency-graph semantics",
+      "forbidden_fields": [
+        "workflow_graph",
+        "step_graph",
+        "shell_command",
+        "worker",
+        "retry_count",
+        "log_path",
+        "intermediate_files",
+        "per_sample_provenance"
+      ]
+    }
+  },
+  "forbidden_payload_fields": [
+    "provenance_id",
+    "source_refs",
+    "origin",
+    "method_id",
+    "representation_type",
+    "coordinate_schema_id",
+    "camera_frame_kind",
+    "world_anchor_camera_frame_id",
+    "reference_frame_id"
+  ],
+  "extension_registry_path": "extensions/registry.json"
+}

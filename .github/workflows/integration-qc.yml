@@ -1,0 +1,66 @@
+name: Integration QC review
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/integration-qc.yml"
+      - ".github/actions/setup-media/**"
+      - "pyproject.toml"
+      - "registry/**"
+      - "src/**"
+      - "standard/**"
+      - "integrations/reviewers/assets/**"
+      - "integrations/reviewers/qc/**"
+  pull_request:
+    paths:
+      - ".github/workflows/integration-qc.yml"
+      - ".github/actions/setup-media/**"
+      - "pyproject.toml"
+      - "registry/**"
+      - "src/**"
+      - "standard/**"
+      - "integrations/reviewers/assets/**"
+      - "integrations/reviewers/qc/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            integrations/reviewers/assets/pyproject.toml
+            integrations/reviewers/qc/pyproject.toml
+      - name: Set up media tools
+        uses: ./.github/actions/setup-media
+        timeout-minutes: 5
+      - name: Install Core and QC subproject
+        run: |
+          python -m pip install -e .
+          python -m pip install -e ./integrations/reviewers/assets
+          python -m pip install -e "./integrations/reviewers/qc[test]"
+      - name: Test
+        run: python -m pytest integrations/reviewers/qc/tests
+      - name: Build and install wheel smoke test
+        run: |
+          smoke_dir=$(mktemp -d)
+          python -m pip wheel --no-deps --wheel-dir "$smoke_dir" ./integrations/reviewers/assets
+          python -m pip wheel --no-deps --wheel-dir "$smoke_dir" ./integrations/reviewers/qc
+          assets_wheel=$(find "$smoke_dir" -maxdepth 1 -name 'wmdata_review_assets-*.whl' -print -quit)
+          wheel_path=$(find "$smoke_dir" -maxdepth 1 -name 'evophys_wmdata_qc-*.whl' -print -quit)
+          python -m venv --system-site-packages "$smoke_dir/venv"
+          "$smoke_dir/venv/bin/python" -m pip install --force-reinstall --no-deps "$assets_wheel"
+          "$smoke_dir/venv/bin/python" -m pip install --force-reinstall --no-deps "$wheel_path"
+          cd "$smoke_dir"
+          "$smoke_dir/venv/bin/python" -c 'from importlib.resources import files; assert files("wmdata_qc_review").joinpath("policy.default.json").is_file(); assert files("wmdata_review_assets").joinpath("SourceHanSansCN-Regular.otf").is_file()'
+          "$smoke_dir/venv/bin/wmdata-qc-scan" --help >/dev/null
+          "$smoke_dir/venv/bin/wmdata-qc-visualize" --help >/dev/null
+      - name: Compile
+        run: >-
+          python -m compileall -q integrations/reviewers/assets/src
+          integrations/reviewers/qc/src integrations/reviewers/qc/tests

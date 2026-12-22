@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wmdata-review-assets"
+version = "0.1.0"
+description = "Shared runtime assets for EvoPhys WMData review integrations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0 AND OFL-1.1"
+authors = [{ name = "EvoPhys Team", email = "contact@evophys.com" }]
+
+[project.urls]
+Homepage = "https://evophys.com/"
+Repository = "https://github.com/EvoPhys-AI/WMData"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wmdata_review_assets = [
+  "LICENSE-SourceHanSans.txt",
+  "SourceHanSansCN-Regular.otf",
+]

@@ -1,0 +1,12 @@
+{
+  "profiles": [
+    {
+      "profile_id": "wmdata_base_storage_v1",
+      "contract_path": "storage-profile.json"
+    },
+    {
+      "profile_id": "wmdata_depth_u16_mm_v1",
+      "contract_path": "storage-profile-depth-u16-mm.json"
+    }
+  ]
+}

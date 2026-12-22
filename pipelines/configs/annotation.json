@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "operator": "checks",
+      "config": "rgb_checks.json"
+    },
+    {
+      "operator": "motion_blur",
+      "config": "../../operators/motion_blur/configs/default.json"
+    },
+    {
+      "operator": "checks",
+      "config": "pose_checks.json"
+    }
+  ]
+}

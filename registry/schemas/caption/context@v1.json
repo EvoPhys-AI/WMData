@@ -1,0 +1,568 @@
+{
+  "schema_id": "caption/context@v1",
+  "modality": "caption",
+  "spatial": false,
+  "additional_payload_fields": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": false
+      },
+      "description": "Trajectory-relative nanoseconds: segment/context inclusive start, or key-event observation time.",
+      "physical_type": "int64",
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "end_timestamp_ns",
+      "required": true,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": false
+      },
+      "description": "Exclusive end of this action/context interval; strictly after timestamp_ns.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "context_id",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Context identity, unique within the context Stream; events reference this identity.",
+      "physical_type": "string"
+    },
+    {
+      "name": "scope_kind",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "enum": [
+          "recording",
+          "subsequence"
+        ]
+      },
+      "description": "recording identifies the complete described recording; subsequence identifies a local context window.",
+      "physical_type": "string",
+      "allowed_values": [
+        "recording",
+        "subsequence"
+      ]
+    },
+    {
+      "name": "status",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "enum": [
+          "valid",
+          "fail"
+        ]
+      },
+      "description": "valid means structurally usable output, not human-verified semantic truth; fail retains identity/time and nulls semantic columns.",
+      "physical_type": "string",
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Nonempty failure explanation when status=fail; null when status=valid.",
+      "physical_type": "string"
+    },
+    {
+      "name": "language",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "nonempty": true
+      },
+      "description": "Language of human-readable text, e.g. en, zh or und; nonempty, without a frozen language vocabulary.",
+      "physical_type": "string",
+      "required_when_status": "valid"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Source-supported context summary restricted to this context interval.",
+      "physical_type": "string"
+    },
+    {
+      "name": "viewpoint",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "first_person",
+          "third_person",
+          "unknown"
+        ]
+      },
+      "description": "first_person, third_person, or unknown, based on source evidence.",
+      "physical_type": "string",
+      "allowed_values": [
+        "first_person",
+        "third_person",
+        "unknown",
+        null
+      ]
+    },
+    {
+      "name": "scene_setting",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Textual scene setting.",
+      "physical_type": "string"
+    },
+    {
+      "name": "scene_objects",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "name": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "attributes": {
+              "kind": "list",
+              "nullable": true,
+              "item": {
+                "kind": "string",
+                "nullable": false
+              }
+            },
+            "location": {
+              "kind": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "description": "Optional list of scene object names, attributes and textual locations, without persistent instance identity.",
+      "logical_type": "list"
+    },
+    {
+      "name": "tasks",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "task_id": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "timestamp_ns": {
+              "kind": "int64",
+              "nullable": false
+            },
+            "end_timestamp_ns": {
+              "kind": "int64",
+              "nullable": false
+            },
+            "task": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "objects": {
+              "kind": "list",
+              "nullable": true,
+              "item": {
+                "kind": "string",
+                "nullable": false
+              }
+            },
+            "outcome": {
+              "kind": "string",
+              "nullable": true,
+              "enum": [
+                "success",
+                "partial",
+                "failure",
+                "unclear"
+              ]
+            },
+            "success_predicate": {
+              "kind": "string",
+              "nullable": true
+            },
+            "completed_at_ns": {
+              "kind": "int64",
+              "nullable": true
+            },
+            "note": {
+              "kind": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "description": "Optional task intervals inside this context. task_id is unique within the context; task describes the goal, objects name participants, outcome/success_predicate/completed_at_ns/note describe assessment.",
+      "logical_type": "list"
+    },
+    {
+      "name": "state_changes",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "timestamp_ns": {
+              "kind": "int64",
+              "nullable": false
+            },
+            "object": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "from": {
+              "kind": "string",
+              "nullable": true
+            },
+            "to": {
+              "kind": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "description": "Time-stamped object state transitions; from/to are textual states and may be unknown (null).",
+      "logical_type": "list"
+    },
+    {
+      "name": "scene_graph",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "timestamp_ns": {
+              "kind": "int64",
+              "nullable": false
+            },
+            "relations": {
+              "kind": "list",
+              "nullable": false,
+              "item": {
+                "kind": "string",
+                "nullable": false
+              }
+            }
+          }
+        }
+      },
+      "description": "Time-stamped lists of textual relations; this is not a coordinate or persistent object graph.",
+      "logical_type": "list"
+    },
+    {
+      "name": "recoveries",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "failure_timestamp_ns": {
+              "kind": "int64",
+              "nullable": true
+            },
+            "failure": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "recovered": {
+              "kind": "bool",
+              "nullable": true
+            },
+            "recovered_at_ns": {
+              "kind": "int64",
+              "nullable": true
+            },
+            "correction": {
+              "kind": "string",
+              "nullable": true
+            },
+            "how_to_fix": {
+              "kind": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "description": "Failure descriptions and recovery evidence. Optional failure/recovery timestamps must be in context and ordered; recovered=false forbids recovered_at_ns.",
+      "logical_type": "list"
+    },
+    {
+      "name": "instruction_variants",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "string",
+          "nullable": false
+        }
+      },
+      "description": "Alternative natural-language instructions for the described activity, if supplied.",
+      "logical_type": "list"
+    },
+    {
+      "name": "performance_review",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Producer's textual performance assessment; not a training-policy score.",
+      "physical_type": "string"
+    },
+    {
+      "name": "completion_outcome",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "success",
+          "partial",
+          "failure",
+          "unclear"
+        ]
+      },
+      "description": "Optional context outcome: success, partial, failure or unclear. Required if any other completion_* column is supplied.",
+      "physical_type": "string",
+      "allowed_values": [
+        "success",
+        "partial",
+        "failure",
+        "unclear",
+        null
+      ]
+    },
+    {
+      "name": "completion_success_predicate",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Text explaining the observable criterion used for the context outcome.",
+      "physical_type": "string"
+    },
+    {
+      "name": "completion_completed_at_ns",
+      "required": false,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": true
+      },
+      "description": "Reported task completion observation time inside context.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "completion_goal_reached_at_ns",
+      "required": false,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": true
+      },
+      "description": "Reported goal-attainment observation time inside context.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "completion_undone_at_ns",
+      "required": false,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": true
+      },
+      "description": "Reported reversal of goal attainment; not before goal_reached_at_ns if both are supplied.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "completion_undone_by",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Text explaining the action or cause that reversed goal attainment.",
+      "physical_type": "string"
+    },
+    {
+      "name": "completion_reason",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Textual explanation of the assessed context outcome.",
+      "physical_type": "string"
+    },
+    {
+      "name": "issues",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "kind": {
+              "kind": "string",
+              "nullable": false,
+              "enum": [
+                "data",
+                "operator"
+              ]
+            },
+            "description": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "category": {
+              "kind": "string",
+              "nullable": true
+            },
+            "severity": {
+              "kind": "string",
+              "nullable": true,
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "unknown"
+              ]
+            },
+            "timestamp_ns": {
+              "kind": "int64",
+              "nullable": true
+            },
+            "end_timestamp_ns": {
+              "kind": "int64",
+              "nullable": true
+            },
+            "evidence": {
+              "kind": "string",
+              "nullable": true
+            },
+            "recovered": {
+              "kind": "bool",
+              "nullable": true
+            },
+            "deliberate": {
+              "kind": "bool",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "description": "Optional data/operator issues with description, category, severity, optional point/interval time, evidence, recovered and deliberate flags. Missing times remain null.",
+      "logical_type": "list"
+    },
+    {
+      "name": "key_events_status",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "provided",
+          "empty",
+          "not_provided"
+        ]
+      },
+      "description": "provided iff this context has independent event rows; empty means source explicitly reported []; not_provided means absent/null. Null only for failed context rows.",
+      "physical_type": "string",
+      "allowed_values": [
+        "provided",
+        "empty",
+        "not_provided",
+        null
+      ],
+      "required_when_status": "valid"
+    }
+  ],
+  "sample_contract": "One half-open action/context interval per row; identity unique per Stream. Gaps and overlapping intervals are allowed; not frame-aligned sampling.",
+  "time_contract": "timestamp_ns is nonnegative trajectory-relative int64 nanoseconds, nondecreasing in logical Stream order. Interval rows satisfy start < end. All annotation boundaries lie in the closed min/max hull of explicitly supplied target RGB timestamps. Context point observations are in [start,end); nested exclusive interval ends may equal the context end.",
+  "binding_contract": "Exactly one local RGB Stream must be referenced using kind=wmdata_stream and namespace=wmdata:<dataset_id>:<dataset_version>. The caption Stream copies trajectory_index, timestamp_origin, camera_frame_id and pixel_domain_id. Sample counts/rates differ from RGB. Multi-camera annotations use separate Streams or select the actual primary evidence RGB and record other inputs as external provenance.",
+  "validity_contract": "status=valid requires null fail_reason and non-null fields marked required_when_status=valid. status=fail requires nonempty fail_reason and null semantic columns, retaining identity, interval and scope_kind where applicable.",
+  "provenance_contract": "New inference is derived; an exact conversion of existing labels may use exact_conversion. Both require method_id, code_version, config_digest and the actual target RGB reference. Preserve original model/input identities and clock evidence externally; never put per-row provenance fields into payload.",
+  "semantics": {
+    "representation": "Singleton caption/context fields are top-level Parquet columns. Lists remain typed repeated columns. JSON strings and wrapper caption/context structs are forbidden.",
+    "value_schema": "Each field.value_schema is authoritative for kind, nullable values, exact nested struct fields, list item type/nullability, enum, nonempty and numeric bounds. kind supports string (UTF-8 string/large_string), int64, float64, bool, struct and variable list/large_list. All declared columns must exist even when values are null; field required means unconditionally non-null. Arrow field-nullable metadata may be permissive but values must obey the contract.",
+    "unknown_and_absent": "null means not supplied, unknown means supplied but indeterminate, [] means explicitly no list entries. After singleton structs are flattened, an all-null optional group means absent; it has no distinct present-but-empty state.",
+    "visibility_details": "For effector/object visibility, initial_visible is a nullable boolean for evidence at the segment start. first_visible_timestamp_ns and first_visible_time_basis must occur together and inside the segment. reported preserves a producer timestamp; first_observed_sample is only a sampled upper bound; verified_first_frame requires continuous-frame evidence. evidence is the supporting explanation. Do not claim verified_first_frame from sparse sampling.",
+    "temporal_evidence": "Never invent times for untimed steps. Map producer timestamps into the bound RGB Stream's canonical trajectory clock with auditable source evidence. No frame indices or implicit seconds-to-ns assumption when clocks differ.",
+    "annotation_claims": "Labels, objects, progress and outcomes are source/producer claims. Structural validity and time mapping do not certify semantic accuracy. Capture uncertainty in notes or uncertainties.",
+    "method_independence": "Schema IDs describe data meaning, not a specific annotation pipeline or model identity. Method, code, configuration and actual input references belong in provenance.",
+    "context_details": "Nested tasks must have increasing intervals inside the context, unique task_id and any completed_at_ns inside their own interval. Issue end time requires an increasing interval. Recovery cannot precede failure; recovered=false forbids a recovery timestamp. Supplied completion_* details require completion_outcome; undo cannot precede known goal attainment."
+  },
+  "storage": {
+    "storage_type": "parquet",
+    "content_type": "caption/context",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": {
+    "tool": "wmdata-validate --deep DATASET_ROOT",
+    "checks": [
+      "exact declared columns and recursive types",
+      "nullable values/enums and valid/fail representation",
+      "nonempty unique identities across all extents",
+      "time ordering and RGB timestamp support",
+      "target RGB provenance and matching binding",
+      "context/event foreign keys and event reporting status"
+    ],
+    "source_evidence_required": [
+      "time mapping and event timing accuracy",
+      "language/objects/actions/visibility/progress/outcome truth",
+      "recording scope completeness",
+      "first-visible evidence basis"
+    ]
+  },
+  "relation_contract": "Across all event Streams, provided iff at least one key event references this (Stream ID, context_id); empty/not_provided/failed contexts cannot own event rows. Context and events are optional for segment-only publication."
+}

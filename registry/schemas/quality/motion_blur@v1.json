@@ -1,0 +1,42 @@
+{
+  "schema_id": "quality/motion_blur@v1",
+  "modality": "quality",
+  "spatial": false,
+  "additional_payload_fields": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "physical_type": "int64",
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "motion_blur",
+      "required": true,
+      "physical_type": "string",
+      "allowed_values": ["true", "false", "unknown"]
+    }
+  ],
+  "semantics": {
+    "rgb_binding": "Provenance references exactly one target RGB Stream in the same Dataset and trajectory; camera_frame_id and pixel_domain_id match that Stream.",
+    "true": "The declared provenance method evaluated the frame and concluded that motion blur is present.",
+    "false": "The declared provenance method evaluated the frame and concluded that motion blur is absent.",
+    "unknown": "The frame was not evaluated, was outside the method's valid scope, or had insufficient evidence; unknown must not be collapsed into false.",
+    "candidate_conditioned_rule": "Frames outside all evaluated candidate intervals are unknown, not false.",
+    "payload_minimization": "Scores, thresholds and detector diagnostics are external run evidence, not payload columns."
+  },
+  "sample_contract": "One logical sample per bound RGB frame, in identical order.",
+  "time_contract": "timestamp_ns equals the bound RGB timestamp sample by sample; timestamp_origin also matches.",
+  "binding_contract": "The provenance target is selected by its exact Stream ID, not a filename. Camera and pixel-domain IDs must agree.",
+  "validity_contract": "motion_blur is exactly true, false, or unknown; it is not a valid/fail observation status.",
+  "provenance_contract": "New detector output has origin=derived, with actual method_id, code_version, config_digest and input source_refs.",
+  "storage": {
+    "content_type": "quality/motion_blur",
+    "storage_type": "parquet",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": {
+    "tool": "wmdata-validate --deep DATASET_ROOT",
+    "checks": ["exact two-column payload", "three-valued labels", "target RGB reference and binding", "one-to-one RGB timestamps", "File/Extent integrity"]
+  }
+}

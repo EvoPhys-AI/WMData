@@ -1,0 +1,166 @@
+{
+  "jobs": [
+    {
+      "id": "example-source",
+      "family": "egodex",
+      "package_root": "/path/to/published-source",
+      "rgb_stream_ids": [
+        "rgb.head"
+      ],
+      "hand_stream_ids": [
+        "hand.native.left",
+        "hand.native.right"
+      ],
+      "annotation_deltas": {},
+      "bindings": {
+        "rgb_near_black": {
+          "stream_id": "quality.rgb.rgb_near_black",
+          "target_stream_id": "rgb.head",
+          "field": "near_black_exception",
+          "alignment": {
+            "method": "exact"
+          }
+        },
+        "rgb_stripe": {
+          "stream_id": "quality.rgb.rgb_stripe",
+          "target_stream_id": "rgb.head",
+          "field": "color_stripe_candidate",
+          "alignment": {
+            "method": "exact"
+          }
+        },
+        "image_pose_conflict": {
+          "stream_id": "quality.rgb.image_pose_conflict",
+          "target_stream_id": "rgb.head",
+          "field": "image_static_pose_moving_candidate",
+          "alignment": {
+            "method": "exact"
+          }
+        },
+        "rgb_near_white": {
+          "stream_id": "quality.rgb.rgb_near_white",
+          "target_stream_id": "rgb.head",
+          "field": "near_white_exception",
+          "alignment": {
+            "method": "exact"
+          }
+        },
+        "overexposure": {
+          "stream_id": "quality.rgb.overexposure",
+          "target_stream_id": "rgb.head",
+          "field": "overexposure_candidate",
+          "alignment": {
+            "method": "exact"
+          }
+        },
+        "motion_blur": {
+          "stream_id": "quality.rgb.motion_blur",
+          "target_stream_id": "rgb.head",
+          "field": "motion_blur",
+          "alignment": {
+            "method": "exact"
+          }
+        },
+        "hand_unavailable_left": {
+          "stream_id": "quality.hand.hand_unavailable.left",
+          "target_stream_id": "hand.native.left",
+          "field": "hand_unavailable",
+          "side": "left",
+          "alignment": {
+            "method": "nearest",
+            "tolerance_ns": 100000000
+          }
+        },
+        "hand_unavailable_right": {
+          "stream_id": "quality.hand.hand_unavailable.right",
+          "target_stream_id": "hand.native.right",
+          "field": "hand_unavailable",
+          "side": "right",
+          "alignment": {
+            "method": "nearest",
+            "tolerance_ns": 100000000
+          }
+        },
+        "hand_motion_left": {
+          "stream_id": "quality.hand.hand_motion.left",
+          "target_stream_id": "hand.native.left",
+          "field": "motion_outlier",
+          "side": "left",
+          "alignment": {
+            "method": "nearest",
+            "tolerance_ns": 100000000
+          }
+        },
+        "hand_motion_right": {
+          "stream_id": "quality.hand.hand_motion.right",
+          "target_stream_id": "hand.native.right",
+          "field": "motion_outlier",
+          "side": "right",
+          "alignment": {
+            "method": "nearest",
+            "tolerance_ns": 100000000
+          }
+        },
+        "hand_bone_left": {
+          "stream_id": "quality.hand.hand_bone.left",
+          "target_stream_id": "hand.native.left",
+          "field": "bone_length_jump",
+          "side": "left",
+          "alignment": {
+            "method": "nearest",
+            "tolerance_ns": 100000000
+          }
+        },
+        "hand_bone_right": {
+          "stream_id": "quality.hand.hand_bone.right",
+          "target_stream_id": "hand.native.right",
+          "field": "bone_length_jump",
+          "side": "right",
+          "alignment": {
+            "method": "nearest",
+            "tolerance_ns": 100000000
+          }
+        }
+      }
+    }
+  ],
+  "encoding": {
+    "model_dir": "/path/to/Wan2.2-TI2V-5B",
+    "prompt_emb_source": "/path/to/prompt_emb.pt",
+    "memory_batch_size": 8,
+    "target_batch_size": 1,
+    "target_cudnn_benchmark": false,
+    "target_cudnn_benchmark_limit": 4,
+    "shard_size": 512,
+    "frame_prefetch": 16,
+    "backend": "baseline",
+    "channels_last": false,
+    "vae_fusion": "none",
+    "build_directory": "/path/to/node-local/build",
+    "profile_cuda": false
+  },
+  "execution": "standard",
+  "device": 0,
+  "output_root": "/path/to/output",
+  "scratch_root": "/path/to/scratch",
+  "state_root": "/path/to/state",
+  "composition_version": "adapter-work-v1",
+  "publish_workers": 4,
+  "readback_samples": 2,
+  "prepare_options": {
+    "max_model_frames": null,
+    "max_pose_gap_ms": null,
+    "max_hand_distance_ms": 100,
+    "missing_hand_policy": "allow",
+    "split_bindings": {},
+    "accepted_trajectory_status": [
+      "ready"
+    ]
+  },
+  "context_config": {
+    "mode": "natural",
+    "selection": "recent",
+    "context_frames": 512,
+    "history_span_ns": 9223372036854775807
+  }
+}

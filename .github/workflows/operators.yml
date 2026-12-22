@@ -1,0 +1,71 @@
+name: Annotation operators and pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/operators.yml"
+      - ".github/actions/setup-media/**"
+      - "operators/**"
+      - "pipelines/**"
+      - "integrations/selection/**"
+      - "integrations/decontamination/**"
+      - "src/**"
+      - "registry/**"
+      - "tests/test_validator.py"
+  pull_request:
+    paths:
+      - ".github/workflows/operators.yml"
+      - ".github/actions/setup-media/**"
+      - "operators/**"
+      - "pipelines/**"
+      - "integrations/selection/**"
+      - "integrations/decontamination/**"
+      - "src/**"
+      - "registry/**"
+      - "tests/test_validator.py"
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            .github/workflows/operators.yml
+            pyproject.toml
+            operators/_shared/pyproject.toml
+            operators/checks/pyproject.toml
+            operators/global_pinhole_video/pyproject.toml
+            operators/motion_blur/pyproject.toml
+            integrations/reviewers/assets/pyproject.toml
+            integrations/reviewers/qc/pyproject.toml
+            integrations/selection/pyproject.toml
+            integrations/decontamination/pyproject.toml
+      - name: Set up media tools
+        uses: ./.github/actions/setup-media
+        timeout-minutes: 5
+      - name: Install Python CPU tooling
+        timeout-minutes: 5
+        run: |
+          python -m pip install -e ".[test]" PyYAML \
+            -e integrations/reviewers/assets -e integrations/reviewers/qc \
+            -e operators/_shared -e "operators/checks[test]" -e "integrations/selection[test]" \
+            -e operators/global_pinhole_video -e operators/motion_blur \
+            -e "integrations/decontamination[test]"
+      - name: Test operators, pipeline, selection, and decontamination
+        run: |
+          python -m pytest operators
+          python -m pytest pipelines/tests
+          python -m pytest integrations/selection/tests
+          python -m pytest integrations/decontamination/tests
+      - name: Compile processing code
+        run: python -m compileall -q operators pipelines integrations/selection/src integrations/decontamination/src

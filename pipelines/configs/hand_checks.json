@@ -1,0 +1,14 @@
+{
+  "operators": [
+    "hand_unavailable",
+    "hand_motion",
+    "hand_bone",
+    "hand_out_of_frame"
+  ],
+  "backend": "cpu",
+  "hand": {
+    "hand": {},
+    "visibility": {}
+  },
+  "ffprobe_timeout_seconds": 600
+}

@@ -1,0 +1,5 @@
+{
+  "operators": ["rgb_near_black", "rgb_near_white", "rgb_stripe"],
+  "backend": "cpu",
+  "vision": {}
+}

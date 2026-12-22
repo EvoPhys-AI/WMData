@@ -1,0 +1,15 @@
+{
+  "model_dir": "/path/to/Wan2.2-TI2V-5B",
+  "prompt_emb_source": "/path/to/prompt_emb.pt",
+  "memory_batch_size": 8,
+  "target_batch_size": 1,
+  "target_cudnn_benchmark": false,
+  "target_cudnn_benchmark_limit": 4,
+  "shard_size": 512,
+  "frame_prefetch": 16,
+  "backend": "baseline",
+  "channels_last": false,
+  "vae_fusion": "none",
+  "build_directory": "/path/to/node-local/build",
+  "profile_cuda": false
+}

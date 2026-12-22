@@ -1,0 +1,30 @@
+{
+  "policy_schema": "wmdata_qc_policy_v1",
+  "policy_id": "evophys/manual-review@v1",
+  "rgb_gap": {
+    "warning_factor": 1.8,
+    "warning_floor_ms": 50.0,
+    "error_factor": 5.0,
+    "error_floor_ms": 200.0
+  },
+  "camera_pose": {
+    "sync_error_nominal_frame_factor": 1.0,
+    "translation_speed_warning_mps": 8.0,
+    "rotation_speed_warning_dps": 720.0
+  },
+  "hand": {
+    "nearest_display_limit_ms": 50.0,
+    "root_speed_error_mps": 2.0,
+    "non_root_point_speed_warning_mps": 2.0,
+    "require_wrist_landmarks_exact_sync": true,
+    "wrist_landmark_origin_error_m": 0.02,
+    "wrist_palm_direction_min_cosine": 0.5
+  },
+  "video": {
+    "freeze_min_duration_ms": 500.0
+  },
+  "review": {
+    "context_frames": 45,
+    "max_events_per_type_per_stream": 5
+  }
+}

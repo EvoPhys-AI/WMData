@@ -1,0 +1,478 @@
+{
+  "schema_id": "caption/segment@v1",
+  "modality": "caption",
+  "spatial": false,
+  "additional_payload_fields": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": false
+      },
+      "description": "Trajectory-relative nanoseconds: segment/context inclusive start, or key-event observation time.",
+      "physical_type": "int64",
+      "semantic_type": "trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "end_timestamp_ns",
+      "required": true,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": false
+      },
+      "description": "Exclusive end of this action/context interval; strictly after timestamp_ns.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "segment_id",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "nonempty": true
+      },
+      "description": "Stable nonempty identity, unique within its action Stream.",
+      "physical_type": "string"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "value_schema": {
+        "kind": "string",
+        "nullable": false,
+        "enum": [
+          "valid",
+          "fail"
+        ]
+      },
+      "description": "valid means structurally usable output, not human-verified semantic truth; fail retains identity/time and nulls semantic columns.",
+      "physical_type": "string",
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Nonempty failure explanation when status=fail; null when status=valid.",
+      "physical_type": "string"
+    },
+    {
+      "name": "language",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "nonempty": true
+      },
+      "description": "Language of human-readable text, e.g. en, zh or und; nonempty, without a frozen language vocabulary.",
+      "physical_type": "string",
+      "required_when_status": "valid"
+    },
+    {
+      "name": "action",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "nonempty": true
+      },
+      "description": "Natural-language description of the action throughout the segment; ordering is carried by interval timestamps.",
+      "physical_type": "string",
+      "required_when_status": "valid"
+    },
+    {
+      "name": "arm",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "left",
+          "right",
+          "both",
+          "none",
+          "unknown"
+        ]
+      },
+      "description": "Participating human hand(s): anatomical left/right, both, explicit no hand manipulation (none), or indeterminate (unknown). Independent of visibility.",
+      "physical_type": "string",
+      "allowed_values": [
+        "left",
+        "right",
+        "both",
+        "none",
+        "unknown",
+        null
+      ],
+      "required_when_status": "valid"
+    },
+    {
+      "name": "hands_visible",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "true",
+          "false",
+          "unknown"
+        ]
+      },
+      "description": "String true/false/unknown: at least one hand appears in supplied segment evidence / neither hand appears / insufficient evidence. Does not assert visibility in every frame or change arm.",
+      "physical_type": "string",
+      "allowed_values": [
+        "true",
+        "false",
+        "unknown",
+        null
+      ],
+      "required_when_status": "valid"
+    },
+    {
+      "name": "hands_wearing",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Observed hand covering or accessory description, e.g. bare or gloves; null if not supplied.",
+      "physical_type": "string"
+    },
+    {
+      "name": "object",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Name or description of the manipulated object, not a persistent object-instance identifier.",
+      "physical_type": "string"
+    },
+    {
+      "name": "destination",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Textual target position or destination; not a coordinate vector.",
+      "physical_type": "string"
+    },
+    {
+      "name": "spatial_relation",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Textual spatial relation; not a metric 3D assertion.",
+      "physical_type": "string"
+    },
+    {
+      "name": "notes",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Additional source-supported action notes, including offscreen or inferred participation.",
+      "physical_type": "string"
+    },
+    {
+      "name": "contribution",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "advancing",
+          "wasteful",
+          "idle",
+          "unknown"
+        ]
+      },
+      "description": "Producer assessment relative to its described goal: advancing (helps), wasteful (unnecessary/counterproductive), idle (no task advancement), unknown. No training acceptance threshold.",
+      "physical_type": "string",
+      "allowed_values": [
+        "advancing",
+        "wasteful",
+        "idle",
+        "unknown",
+        null
+      ]
+    },
+    {
+      "name": "progress",
+      "required": false,
+      "value_schema": {
+        "kind": "float64",
+        "nullable": true,
+        "minimum": 0,
+        "maximum": 1
+      },
+      "description": "Producer-estimated goal completion in [0,1], requiring progress_scope_kind; never unconditionally interpreted as whole-recording completion.",
+      "physical_type": "float64"
+    },
+    {
+      "name": "progress_scope_kind",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true,
+        "enum": [
+          "task",
+          "subsequence",
+          "recording",
+          "unknown"
+        ]
+      },
+      "description": "task, subsequence, recording, or unknown. Known scopes require explicit bounds and goal description; unknown has null bounds.",
+      "physical_type": "string",
+      "allowed_values": [
+        "task",
+        "subsequence",
+        "recording",
+        "unknown",
+        null
+      ]
+    },
+    {
+      "name": "progress_scope_timestamp_ns",
+      "required": false,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": true
+      },
+      "description": "Inclusive start of the progress-assessment scope, covering this segment when known.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "progress_scope_end_timestamp_ns",
+      "required": false,
+      "value_schema": {
+        "kind": "int64",
+        "nullable": true
+      },
+      "description": "Exclusive end of the progress-assessment scope, covering this segment when known.",
+      "physical_type": "int64"
+    },
+    {
+      "name": "progress_scope_description",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "The goal whose progress is assessed; nonempty for a known scope.",
+      "physical_type": "string"
+    },
+    {
+      "name": "end_effectors",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "side": {
+              "kind": "string",
+              "nullable": false,
+              "enum": [
+                "left",
+                "right",
+                "both",
+                "unknown"
+              ]
+            },
+            "kind": {
+              "kind": "string",
+              "nullable": false,
+              "enum": [
+                "human_hand",
+                "gripper",
+                "other",
+                "unknown"
+              ]
+            },
+            "motion": {
+              "kind": "string",
+              "nullable": true
+            },
+            "visibility": {
+              "kind": "struct",
+              "nullable": true,
+              "fields": {
+                "initial_visible": {
+                  "kind": "bool",
+                  "nullable": true
+                },
+                "first_visible_timestamp_ns": {
+                  "kind": "int64",
+                  "nullable": true
+                },
+                "first_visible_time_basis": {
+                  "kind": "string",
+                  "nullable": true,
+                  "enum": [
+                    "reported",
+                    "first_observed_sample",
+                    "verified_first_frame"
+                  ]
+                },
+                "evidence": {
+                  "kind": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Optional list of source-supported per-effector descriptions. side is anatomical left/right/both/unknown; kind is human_hand/gripper/other/unknown. An empty list is permitted; camera motion is not an effector.",
+      "logical_type": "list"
+    },
+    {
+      "name": "target_objects",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "struct",
+          "nullable": false,
+          "fields": {
+            "name": {
+              "kind": "string",
+              "nullable": false,
+              "nonempty": true
+            },
+            "attributes": {
+              "kind": "list",
+              "nullable": true,
+              "item": {
+                "kind": "string",
+                "nullable": false
+              }
+            },
+            "spatial_relationship": {
+              "kind": "string",
+              "nullable": true
+            },
+            "visibility": {
+              "kind": "struct",
+              "nullable": true,
+              "fields": {
+                "initial_visible": {
+                  "kind": "bool",
+                  "nullable": true
+                },
+                "first_visible_timestamp_ns": {
+                  "kind": "int64",
+                  "nullable": true
+                },
+                "first_visible_time_basis": {
+                  "kind": "string",
+                  "nullable": true,
+                  "enum": [
+                    "reported",
+                    "first_observed_sample",
+                    "verified_first_frame"
+                  ]
+                },
+                "evidence": {
+                  "kind": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Optional list of described objects, attributes, spatial relationships and visibility evidence. Names are not global instance IDs.",
+      "logical_type": "list"
+    },
+    {
+      "name": "camera_view",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Textual camera viewpoint description.",
+      "physical_type": "string"
+    },
+    {
+      "name": "camera_motion",
+      "required": false,
+      "value_schema": {
+        "kind": "string",
+        "nullable": true
+      },
+      "description": "Textual camera motion description, independent of end-effector motion.",
+      "physical_type": "string"
+    },
+    {
+      "name": "uncertainties",
+      "required": false,
+      "value_schema": {
+        "kind": "list",
+        "nullable": true,
+        "item": {
+          "kind": "string",
+          "nullable": false,
+          "nonempty": true
+        }
+      },
+      "description": "Source-reported ambiguities or limits; null if not supplied, [] if explicitly no entries.",
+      "logical_type": "list"
+    }
+  ],
+  "sample_contract": "One half-open action/context interval per row; identity unique per Stream. Gaps and overlapping intervals are allowed; not frame-aligned sampling.",
+  "time_contract": "timestamp_ns is nonnegative trajectory-relative int64 nanoseconds, nondecreasing in logical Stream order. Interval rows satisfy start < end. All annotation boundaries lie in the closed min/max hull of explicitly supplied target RGB timestamps. Context point observations are in [start,end); nested exclusive interval ends may equal the context end.",
+  "binding_contract": "Exactly one local RGB Stream must be referenced using kind=wmdata_stream and namespace=wmdata:<dataset_id>:<dataset_version>. The caption Stream copies trajectory_index, timestamp_origin, camera_frame_id and pixel_domain_id. Sample counts/rates differ from RGB. Multi-camera annotations use separate Streams or select the actual primary evidence RGB and record other inputs as external provenance.",
+  "validity_contract": "status=valid requires null fail_reason and non-null fields marked required_when_status=valid. status=fail requires nonempty fail_reason and null semantic columns, retaining identity, interval and scope_kind where applicable.",
+  "provenance_contract": "New inference is derived; an exact conversion of existing labels may use exact_conversion. Both require method_id, code_version, config_digest and the actual target RGB reference. Preserve original model/input identities and clock evidence externally; never put per-row provenance fields into payload.",
+  "semantics": {
+    "representation": "Singleton caption/context fields are top-level Parquet columns. Lists remain typed repeated columns. JSON strings and wrapper caption/context structs are forbidden.",
+    "value_schema": "Each field.value_schema is authoritative for kind, nullable values, exact nested struct fields, list item type/nullability, enum, nonempty and numeric bounds. kind supports string (UTF-8 string/large_string), int64, float64, bool, struct and variable list/large_list. All declared columns must exist even when values are null; field required means unconditionally non-null. Arrow field-nullable metadata may be permissive but values must obey the contract.",
+    "unknown_and_absent": "null means not supplied, unknown means supplied but indeterminate, [] means explicitly no list entries. After singleton structs are flattened, an all-null optional group means absent; it has no distinct present-but-empty state.",
+    "visibility_details": "For effector/object visibility, initial_visible is a nullable boolean for evidence at the segment start. first_visible_timestamp_ns and first_visible_time_basis must occur together and inside the segment. reported preserves a producer timestamp; first_observed_sample is only a sampled upper bound; verified_first_frame requires continuous-frame evidence. evidence is the supporting explanation. Do not claim verified_first_frame from sparse sampling.",
+    "temporal_evidence": "Never invent times for untimed steps. Map producer timestamps into the bound RGB Stream's canonical trajectory clock with auditable source evidence. No frame indices or implicit seconds-to-ns assumption when clocks differ.",
+    "annotation_claims": "Labels, objects, progress and outcomes are source/producer claims. Structural validity and time mapping do not certify semantic accuracy. Capture uncertainty in notes or uncertainties.",
+    "method_independence": "Schema IDs describe data meaning, not a specific annotation pipeline or model identity. Method, code, configuration and actual input references belong in provenance.",
+    "progress_scope": "progress in [0,1] requires progress_scope_kind. task/subsequence/recording require bounds covering the segment and nonempty goal description. unknown requires null bounds. No scope details without a scope kind. Optional assessment fields do not establish downstream acceptance or ranking policy.",
+    "hand_independence": "arm identifies human participants anatomically; both with hands_visible=false is valid. none means explicitly no hand manipulation; unknown is uncertainty, not a negative label."
+  },
+  "storage": {
+    "storage_type": "parquet",
+    "content_type": "caption/segment",
+    "format_version": "parquet_aligned_v1"
+  },
+  "validation_requirements": {
+    "tool": "wmdata-validate --deep DATASET_ROOT",
+    "checks": [
+      "exact declared columns and recursive types",
+      "nullable values/enums and valid/fail representation",
+      "nonempty unique identities across all extents",
+      "time ordering and RGB timestamp support",
+      "target RGB provenance and matching binding",
+      "context/event foreign keys and event reporting status"
+    ],
+    "source_evidence_required": [
+      "time mapping and event timing accuracy",
+      "language/objects/actions/visibility/progress/outcome truth",
+      "recording scope completeness",
+      "first-visible evidence basis"
+    ]
+  }
+}

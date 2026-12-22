@@ -1,0 +1,91 @@
+{
+  "schema_id": "camera_calibration/double_sphere@v1",
+  "modality": "camera_calibration",
+  "spatial": false,
+  "fields": [
+    {
+      "name": "timestamp_ns",
+      "required": true,
+      "semantic_type": "effective_from_trajectory_relative_nanoseconds"
+    },
+    {
+      "name": "image_width",
+      "required": true,
+      "physical_type": "int32"
+    },
+    {
+      "name": "image_height",
+      "required": true,
+      "physical_type": "int32"
+    },
+    {
+      "name": "fx",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "fy",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "cx",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "cy",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "xi",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "alpha",
+      "required": true,
+      "null_when_status": "fail",
+      "physical_type": "float64"
+    },
+    {
+      "name": "status",
+      "required": true,
+      "allowed_values": [
+        "valid",
+        "fail"
+      ]
+    },
+    {
+      "name": "fail_reason",
+      "required": false
+    }
+  ],
+  "semantics": {
+    "validity": "effective-from: a sample applies from timestamp_ns until the next sample or trajectory end",
+    "static_contract": "Static calibration requires Stream.sample_count=1 and timestamp_ns=0 and should use timestamp_origin=trajectory_anchor; dynamic or online calibration uses independent asynchronous effective-from samples; source evidence determines temporality",
+    "binding": "Stream.camera_frame_id identifies camera optical frame C and Stream.pixel_domain_id identifies the exact RGB pixel domain",
+    "image_dimensions": "image_width and image_height equal the logical width and height of the bound RGB pixel domain",
+    "camera_frame_C": "right-handed optical frame: +X image-right, +Y image-down, +Z optical-forward",
+    "pixel_coordinates": "+u image-right, +v image-down; top-left pixel center is (0,0)",
+    "projection": "d1=sqrt(X*X+Y*Y+Z*Z); zeta=xi*d1+Z; d2=sqrt(X*X+Y*Y+zeta*zeta); denominator=alpha*d2+(1-alpha)*zeta; u=fx*X/denominator+cx; v=fy*Y/denominator+cy",
+    "unprojection": "the inverse Double Sphere mapping using the registered xi and alpha parameters; implementations must reject rays outside the model domain rather than clamp them",
+    "model": "Double Sphere (Usenko et al.)",
+    "parameter_units": "fx, fy, cx, and cy are in pixels; xi and alpha are dimensionless",
+    "valid_parameter_constraints": "image_width>0, image_height>0, fx>0, fy>0, 0<=alpha<=1, and all model parameters finite",
+    "numeric_payload_fields": [
+      "fx",
+      "fy",
+      "cx",
+      "cy",
+      "xi",
+      "alpha"
+    ]
+  }
+}

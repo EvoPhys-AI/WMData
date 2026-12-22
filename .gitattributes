@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.otf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.parquet binary
+*.npz binary
+*.npy binary
